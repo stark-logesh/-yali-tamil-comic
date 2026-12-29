@@ -62,6 +62,10 @@ function formatBookRow(row) {
     title_en: row.title_en,
     tag: row.tag,
     price: row.price,
+    original_price: row.original_price || 0,
+    offer_badge: row.offer_badge || "",
+    pages: row.pages || 0,
+    coming_soon: Boolean(row.coming_soon),
     format: row.format,
     genre: row.genre,
     language: row.language,
@@ -235,7 +239,7 @@ function createApp(options = {}) {
         if (!bundle) return res.status(400).json({ error: `Bundle ${entry.id} is unavailable.` });
         for (const bId of bundle.book_ids) {
           const b = booksById.get(bId);
-          if (!b) return res.status(400).json({ error: `Bundle book ${bId} is unavailable.` });
+          if (!b || b.coming_soon) return res.status(400).json({ error: `Bundle book ${bId} is unavailable.` });
           bookCounts.set(bId, (bookCounts.get(bId) || 0) + qty);
         }
         regularSubtotal += bundle.regular_price * qty;
@@ -251,6 +255,9 @@ function createApp(options = {}) {
       } else {
         const book = booksById.get(entry.id);
         if (!book) return res.status(400).json({ error: `Book ${entry.id} is unavailable.` });
+        if (book.coming_soon) {
+          return res.status(400).json({ error: `${book.title_ta} (${book.title_en}) is coming soon and not yet available for order.` });
+        }
         bookCounts.set(book.id, (bookCounts.get(book.id) || 0) + qty);
         regularSubtotal += book.price * qty;
         lineItems.push({
@@ -264,21 +271,21 @@ function createApp(options = {}) {
       }
     }
 
-    // Automatically apply Complete Trilogy savings if individual copies form a full set
-    const trilogy = bundlesById.get("yali-trilogy");
+    // Automatically apply Complete Set bundle savings if individual copies form any active bundle set
     let autoSetDiscount = 0;
-    if (trilogy && trilogy.book_ids.length > 0 && trilogy.savings > 0) {
-      const individualBookCounts = new Map();
-      for (const item of lineItems) {
-        if (item.type === "book") {
-          individualBookCounts.set(item.id, (individualBookCounts.get(item.id) || 0) + item.qty);
-        }
+    const individualBookCounts = new Map();
+    for (const item of lineItems) {
+      if (item.type === "book") {
+        individualBookCounts.set(item.id, (individualBookCounts.get(item.id) || 0) + item.qty);
       }
+    }
+    const primaryBundle = bundlesById.get("yali-collection") || Array.from(bundlesById.values())[0];
+    if (primaryBundle && primaryBundle.book_ids.length > 0 && primaryBundle.savings > 0) {
       const completeIndividualSets = Math.min(
-        ...trilogy.book_ids.map(id => individualBookCounts.get(id) || 0)
+        ...primaryBundle.book_ids.map(id => individualBookCounts.get(id) || 0)
       );
       if (completeIndividualSets > 0) {
-        autoSetDiscount = completeIndividualSets * trilogy.savings;
+        autoSetDiscount = completeIndividualSets * primaryBundle.savings;
       }
     }
 

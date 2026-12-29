@@ -25,13 +25,22 @@ function initDatabase(dbPath = process.env.DB_PATH || path.join(__dirname, "data
     PRAGMA journal_mode = WAL;
     PRAGMA foreign_keys = ON;
 
+    CREATE TABLE IF NOT EXISTS meta (
+      key TEXT PRIMARY KEY,
+      value TEXT NOT NULL
+    );
+
     CREATE TABLE IF NOT EXISTS books (
       id TEXT PRIMARY KEY,
       title_ta TEXT NOT NULL,
       title_en TEXT NOT NULL,
       tag TEXT NOT NULL,
       price INTEGER NOT NULL CHECK(price > 0),
-      format TEXT NOT NULL DEFAULT 'Mono',
+      original_price INTEGER NOT NULL DEFAULT 0,
+      offer_badge TEXT NOT NULL DEFAULT '',
+      pages INTEGER NOT NULL DEFAULT 0,
+      coming_soon INTEGER NOT NULL DEFAULT 0,
+      format TEXT NOT NULL DEFAULT 'Paperback · Mono',
       genre TEXT NOT NULL DEFAULT 'Fiction',
       language TEXT NOT NULL DEFAULT 'Tamil',
       isbn TEXT NOT NULL DEFAULT 'To be announced',
@@ -110,17 +119,23 @@ function initDatabase(dbPath = process.env.DB_PATH || path.join(__dirname, "data
   `);
 
   migrateOrdersPaymentMethods(db);
-  ensureOrdersIdempotencyColumn(db);
+  ensureColumns(db);
   seedInitialData(db);
   return db;
 }
 
-function ensureOrdersIdempotencyColumn(db) {
-  const cols = db.prepare("PRAGMA table_info(orders)").all().map(c => c.name);
-  if (!cols.includes("idempotency_key")) {
+function ensureColumns(db) {
+  const orderCols = db.prepare("PRAGMA table_info(orders)").all().map(c => c.name);
+  if (!orderCols.includes("idempotency_key")) {
     db.exec("ALTER TABLE orders ADD COLUMN idempotency_key TEXT");
   }
   db.exec("CREATE UNIQUE INDEX IF NOT EXISTS idx_orders_idempotency ON orders(idempotency_key) WHERE idempotency_key IS NOT NULL");
+
+  const bookCols = db.prepare("PRAGMA table_info(books)").all().map(c => c.name);
+  if (!bookCols.includes("original_price")) db.exec("ALTER TABLE books ADD COLUMN original_price INTEGER NOT NULL DEFAULT 0");
+  if (!bookCols.includes("offer_badge")) db.exec("ALTER TABLE books ADD COLUMN offer_badge TEXT NOT NULL DEFAULT ''");
+  if (!bookCols.includes("pages")) db.exec("ALTER TABLE books ADD COLUMN pages INTEGER NOT NULL DEFAULT 0");
+  if (!bookCols.includes("coming_soon")) db.exec("ALTER TABLE books ADD COLUMN coming_soon INTEGER NOT NULL DEFAULT 0");
 }
 
 function migrateOrdersPaymentMethods(db) {
@@ -151,6 +166,7 @@ function migrateOrdersPaymentMethods(db) {
         courier_name TEXT NOT NULL DEFAULT '',
         tracking_number TEXT NOT NULL DEFAULT '',
         notes TEXT NOT NULL DEFAULT '',
+        idempotency_key TEXT,
         created_at TEXT NOT NULL DEFAULT (datetime('now')),
         updated_at TEXT NOT NULL DEFAULT (datetime('now'))
       );
@@ -179,31 +195,58 @@ function migrateOrdersPaymentMethods(db) {
 }
 
 function seedInitialData(db) {
-  const bookCount = db.prepare("SELECT COUNT(*) AS c FROM books").get().c;
-  if (bookCount === 0) {
-    const insertBook = db.prepare(`
+  const CATALOG_VERSION = "yali-tamil-comic-v2";
+  const currentVer = db.prepare("SELECT value FROM meta WHERE key = 'catalog_version'").get()?.value;
+
+  if (currentVer !== CATALOG_VERSION) {
+    const upsertBook = db.prepare(`
       INSERT INTO books (
-        id, title_ta, title_en, tag, price, format, genre, language, isbn,
-        cover_url, description_en, description_ta, sample_pages_json, stock, active, sort_order
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?)
+        id, title_ta, title_en, tag, price, original_price, offer_badge, pages, coming_soon,
+        format, genre, language, isbn, cover_url, description_en, description_ta,
+        sample_pages_json, stock, active, sort_order
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?)
+      ON CONFLICT(id) DO UPDATE SET
+        title_ta = excluded.title_ta,
+        title_en = excluded.title_en,
+        tag = excluded.tag,
+        price = excluded.price,
+        original_price = excluded.original_price,
+        offer_badge = excluded.offer_badge,
+        pages = excluded.pages,
+        coming_soon = excluded.coming_soon,
+        format = excluded.format,
+        genre = excluded.genre,
+        language = excluded.language,
+        isbn = excluded.isbn,
+        cover_url = excluded.cover_url,
+        description_en = excluded.description_en,
+        description_ta = excluded.description_ta,
+        sample_pages_json = excluded.sample_pages_json,
+        sort_order = excluded.sort_order
     `);
 
     const seedBooks = [
       {
         id: "yali-01",
         title_ta: "யாளியின் யுகம்",
-        title_en: "Yaliyin Yugam",
-        tag: "BOOK 01",
+        title_en: "THE AGE OF THE YALI",
+        tag: "BOOK 01 · TAMIL",
         price: 149,
+        original_price: 0,
+        offer_badge: "",
+        pages: 71,
+        coming_soon: 0,
+        format: "Paperback · Mono",
+        genre: "Fantasy Adventure",
+        language: "Tamil",
         isbn: "978-93-5937-636-3",
-        cover: "assets/book-1-yaliyin-yugam.png",
-        desc_en: "The opening chapter of the Yali Comics Series. Discover the mythical guardian, ancient temple citadels, and a journey built to spark children's imagination and love for Tamil reading.",
-        desc_ta: "யாளி காமிக்ஸ் தொடரின் முதல் நூல். புராதன ஆலயக் கோட்டைகள், மாய யாளி, மற்றும் குழந்தைகளின் கற்பனைத்திறனைத் தூண்டும் சாகசப் பயணம்.",
+        cover: "assets/cover-yali-yugam.png",
+        desc_en: "A fantasy world of Yalis, ancient kingdoms and adventure in this Tamil comic book. Filled with imagination, ancient mysteries, and unexpected challenges.",
+        desc_ta: "பண்டைய ராஜ்ஜியங்கள், மாய யாளிகள் மற்றும் எதிர்பாராத சவால்கள் நிறைந்த தமிழ் கற்பனை சாகச காமிக்ஸ்.",
         samples: [
-          { img: "assets/book-1-yaliyin-yugam.png", title_en: "Cover Art · Yaliyin Yugam", title_ta: "அட்டைப்படம் · யாளியின் யுகம்", caption_en: "Two young heroes stand before the winged guardian Yali at the temple ruins.", caption_ta: "பழமையான ஆலய இடிபாடுகளில் சிறகுடைய யாளியின் முன் நிற்கும் இளம் நாயகர்கள்." },
-          { img: "assets/art-temple-banners.png", title_en: "World Preview · The Temple Citadel", title_ta: "உலகக் காட்சி · யாளிக் கொடி ஆலயம்", caption_en: "The great stepped sanctuary flying the royal blue banners of the Yali clan.", caption_ta: "யாளி குலத்தின் நீலக் கொடிகள் பறக்கும் பிரம்மாண்ட ஆலயக் கோட்டை." },
-          { img: "assets/art-yali-forest.png", title_en: "Story Moment · Forest Encounter", title_ta: "கதைக் காட்சி · காட்டுச் சந்திப்பு", caption_en: "An unexpected encounter deep within the glowing forest.", caption_ta: "ஒளிரும் காட்டின் ஆழத்தில் நிகழும் எதிர்பாராத சந்திப்பு." },
-          { img: "assets/art-ancient-scroll.png", title_en: "Lore Preview · Ancient Scroll", title_ta: "தொன்மம் · பண்டைய ஓலைச்சுவடி", caption_en: "Forgotten legends of colossal beasts etched into ancient parchment.", caption_ta: "பண்டைய ஓலைச்சுவடிகளில் பொறிக்கப்பட்ட மாய உயிரினங்களின் கதைகள்." }
+          { img: "assets/cover-yali-yugam.png", title_en: "Cover · The Age of the Yali", title_ta: "அட்டைப்படம் · யாளியின் யுகம்", caption_en: "Two young heroes stand before the winged guardian Yali at the temple ruins.", caption_ta: "பழமையான ஆலய இடிபாடுகளில் சிறகுடைய யாளியின் முன் நிற்கும் இளம் நாயகர்கள்." },
+          { img: "assets/sample-yugam-1.png", title_en: "Sample Page 1 · Comic Interior", title_ta: "மாதிரிப் பக்கம் 1 · கதைப் பகுதி", caption_en: "Inside page from யாளியின் யுகம் — black & white mono comic panel artwork.", caption_ta: "யாளியின் யுகம் நூலின் உள்ளே இடம்பெற்றுள்ள கறுப்பு-வெள்ளை காமிக்ஸ் பக்கம்." },
+          { img: "assets/sample-yugam-2.png", title_en: "Sample Page 2 · Comic Interior", title_ta: "மாதிரிப் பக்கம் 2 · கதைப் பகுதி", caption_en: "Illustrated dialogue and action panels from யாளியின் யுகம்.", caption_ta: "யாளியின் யுகம் நூலின் உரையாடல் மற்றும் சாகசக் காட்சிகள்." }
         ],
         stock: 30,
         sort: 1
@@ -211,67 +254,143 @@ function seedInitialData(db) {
       {
         id: "yali-02",
         title_ta: "யாளியின் போர்",
-        title_en: "Yaliyin Por",
-        tag: "BOOK 02",
+        title_en: "THE WAR OF THE YALI",
+        tag: "BOOK 02 · TAMIL",
         price: 169,
+        original_price: 0,
+        offer_badge: "",
+        pages: 95,
+        coming_soon: 0,
+        format: "Paperback · Mono",
+        genre: "Fantasy Adventure",
+        language: "Tamil",
         isbn: "978-93-344-8276-8",
-        cover: "assets/book-2-yaliyin-por.jpg",
-        desc_en: "The saga intensifies as silambam mastery meets shadowy threats in ancient stone halls. Courage, heritage martial arts, and high-stakes Tamil fantasy action.",
-        desc_ta: "சிலம்பக் கலையும் பண்டைய வீரமும் மர்ம நிழல்களை எதிர்கொள்ளும் விறுவிறுப்பான இரண்டாம் பாகம்.",
+        cover: "assets/cover-yali-por.png",
+        desc_en: "Enter the world of Yalis, kingdoms and warriors. Continues the fantasy adventure with battles, courage, friendship, and high-stakes conflict.",
+        desc_ta: "போர்கள், வீரம், நட்பு மற்றும் சவால்கள் நிறைந்த யாளி உலகின் விறுவிறுப்பான இரண்டாம் பாகம்.",
         samples: [
-          { img: "assets/book-2-yaliyin-por.jpg", title_en: "Cover Art · Yaliyin Por", title_ta: "அட்டைப்படம் · யாளியின் போர்", caption_en: "Armed with a silambam staff, the hero confronts a towering hooded adversary.", caption_ta: "சிலம்புக் கோலுடன் மர்ம உருவத்தை எதிர்கொள்ளும் வீரன்." },
-          { img: "assets/art-fortified-kingdom.png", title_en: "Realm Preview · Fortified Kingdom", title_ta: "உலகக் காட்சி · கோட்டை நகரம்", caption_en: "A sprawling river-guarded stone kingdom preparing for conflict.", caption_ta: "ஆற்றால் சூழப்பட்ட பிரம்மாண்ட கற்கோட்டை நகரம்." },
-          { img: "assets/art-war-machines.png", title_en: "Battle Preview · The Yali Legion", title_ta: "போர்க் காட்சி · யாளி படை", caption_en: "Armored siege engines bearing the crimson Makara Yali crest.", caption_ta: "செந்நிற மகர யாளி முத்திரையுடன் முன்னேறும் போர்ப் படைகள்." },
-          { img: "assets/art-sun-temple.png", title_en: "Sanctuary Preview · Royal Keep", title_ta: "கோட்டைக் காட்சி · அரச வளாகம்", caption_en: "Guards stand watch beneath the golden sun spire.", caption_ta: "பொற்சூரியக் கலசத்தின் கீழ் காவல் காக்கும் வீரர்கள்." }
+          { img: "assets/cover-yali-por.png", title_en: "Cover · The War of the Yali", title_ta: "அட்டைப்படம் · யாளியின் போர்", caption_en: "Armed with a silambam staff, the hero confronts a towering hooded adversary.", caption_ta: "சிலம்புக் கோலுடன் மர்ம உருவத்தை எதிர்கொள்ளும் வீரன்." },
+          { img: "assets/sample-por-1.png", title_en: "Sample Page 1 · About the Yali", title_ta: "மாதிரிப் பக்கம் 1 · யாளி அறிமுகம்", caption_en: "Temple sculpture lore and mythological introduction from யாளியின் போர்.", caption_ta: "பழமையான தமிழ் சிற்பங்கள் மற்றும் யாளி பற்றிய அறிமுகப் பக்கம்." },
+          { img: "assets/sample-por-2.png", title_en: "Sample Page 2 · Comic Interior", title_ta: "மாதிரிப் பக்கம் 2 · கதைப் பகுதி", caption_en: "Action and storytelling panels inside யாளியின் போர்.", caption_ta: "யாளியின் போர் நூலின் கதைப் பக்கம்." },
+          { img: "assets/sample-por-3.png", title_en: "Sample Page 3 · Comic Interior", title_ta: "மாதிரிப் பக்கம் 3 · கதைப் பகுதி", caption_en: "Warrior scenes and world-building inside யாளியின் போர்.", caption_ta: "யாளியின் போர் நூலின் சாகசக் காட்சி." },
+          { img: "assets/sample-por-4.png", title_en: "Sample Page 4 · Comic Interior", title_ta: "மாதிரிப் பக்கம் 4 · கதைப் பகுதி", caption_en: "Continued battle sequence from the 95-page paperback edition.", caption_ta: "95 பக்க பதிப்பிலிருந்து மேலும் ஒரு மாதிரிப் பக்கம்." }
         ],
         stock: 25,
         sort: 2
       },
       {
+        id: "karuvatha",
+        title_ta: "KARUVATHA",
+        title_en: "A YALI BOOKS Publication",
+        tag: "SPECIAL OFFER · 28% OFF",
+        price: 179,
+        original_price: 249,
+        offer_badge: "CHRISTMAS & NEW YEAR SPECIAL · 28% OFF",
+        pages: 80,
+        coming_soon: 0,
+        format: "Paperback · Mono",
+        genre: "Fantasy Fiction",
+        language: "English",
+        isbn: "978-93-346-7552-8",
+        cover: "assets/cover-karuvatha.png",
+        desc_en: "A YALI BOOKS English paperback publication (80 pages, Black & White Mono). Limited Period Offer: ₹179 (MRP ₹249, 25 Dec 2026 – 1 Jan 2027).",
+        desc_ta: "YALI BOOKS வெளியீட்டின் 80 பக்க ஆங்கிலப் பதிப்பு (MRP ₹249 — சிறப்புச் சலுகை விலை ₹179).",
+        samples: [
+          { img: "assets/cover-karuvatha.png", title_en: "Cover · KARUVATHA", title_ta: "அட்டைப்படம் · KARUVATHA", caption_en: "Official cover art of KARUVATHA — A YALI BOOKS Publication.", caption_ta: "KARUVATHA நூலின் அதிகாரப்பூர்வ அட்டைப்படம்." },
+          { img: "assets/banner-1.png", title_en: "Yali Royal Banner", title_ta: "யாளி அரசக் கொடி", caption_en: "From the Yali world artwork collection.", caption_ta: "யாளி உலகின் கலைக் காட்சி." },
+          { img: "assets/art-yali-palace-gate.png", title_en: "Yali Palace Gate", title_ta: "யாளி அரண்மனை வாயில்", caption_en: "Twin carved Yali guardians flanking the grand sunlit gate.", caption_ta: "இரட்டை யாளி சிலைகள் காவல் காக்கும் பிரம்மாண்ட வாயில்." }
+        ],
+        stock: 25,
+        sort: 3
+      },
+      {
+        id: "divine-doctor",
+        title_ta: "The Divine Doctor",
+        title_en: "The Story of Rufaidah Al-Aslamia",
+        tag: "HISTORICAL FICTION",
+        price: 149,
+        original_price: 0,
+        offer_badge: "",
+        pages: 0,
+        coming_soon: 0,
+        format: "Paperback · Mono",
+        genre: "Historical Fiction",
+        language: "English",
+        isbn: "YALI BOOKS Edition",
+        cover: "assets/cover-divine-doctor.jpg",
+        desc_en: "A Historical Fiction publication telling the inspiring story of Rufaidah Al-Aslamia — English paperback mono edition by YALI BOOKS.",
+        desc_ta: "ருபைதா அல்-அஸ்லமியாவின் வாழ்க்கையைச் சொல்லும் வரலாற்றுப் புனைகதை (YALI BOOKS ஆங்கிலப் பதிப்பு).",
+        samples: [
+          { img: "assets/cover-divine-doctor.jpg", title_en: "Cover · The Divine Doctor", title_ta: "அட்டைப்படம் · The Divine Doctor", caption_en: "The Story of Rufaidah Al-Aslamia — A Historical Fiction by YALI BOOKS.", caption_ta: "ருபைதா அல்-அஸ்லமியாவின் வரலாற்றுக் கதை அட்டைப்படம்." }
+        ],
+        stock: 25,
+        sort: 4
+      },
+      {
         id: "yali-03",
         title_ta: "யாளியின் ஆட்டம்",
-        title_en: "Yaliyin Aattam",
-        tag: "BOOK 03",
+        title_en: "THE GAME OF THE YALIS",
+        tag: "BOOK 03 · COMING SOON",
         price: 169,
+        original_price: 0,
+        offer_badge: "COMING SOON · Illustrated by Artist Puneet",
+        pages: 85,
+        coming_soon: 1,
+        format: "Paperback · Mono",
+        genre: "Fantasy Adventure",
+        language: "Tamil",
         isbn: "To be announced",
-        cover: "assets/book-3-yaliyin-aattam.png",
-        desc_en: "Darker realms awaken in the third volume: fierce mythical beasts, royal alliances, and subterranean mysteries test the guardians of the Yali realm.",
-        desc_ta: "மூன்றாம் பாகத்தில் விழித்தெழும் இருள் உலகம் — மாய அரக்கர்கள், அரச கூட்டணிகள் மற்றும் பாதாள மர்மங்கள்.",
+        cover: "assets/cover-yali-aattam.png",
+        desc_en: "Another exciting adventure in the world of Yalis, Tamil culture, fantasy and kingdoms. Illustrated by Artist Puneet (85 pages). Coming soon!",
+        desc_ta: "தமிழ் பண்பாடு, கற்பனை மற்றும் மாய உலகம் இணையும் புதிய சாகசம். ஓவியர் புனீத் கைவண்ணத்தில் 85 பக்கங்கள் — விரைவில் வெளியீடு!",
         samples: [
-          { img: "assets/book-3-yaliyin-aattam.png", title_en: "Cover Art · Yaliyin Aattam", title_ta: "அட்டைப்படம் · யாளியின் ஆட்டம்", caption_en: "Heroes, kings, and ancient beasts collide under the shadow of a fierce spirit.", caption_ta: "வீரர்களும் மன்னரும் மாய உயிரினங்களும் மோதும் ஆட்டக் களம்." },
-          { img: "assets/art-asura-guardian.png", title_en: "Character Sheet · Mythic Warrior Spirit", title_ta: "கதாபாத்திரம் · மாய அசுர வீரன்", caption_en: "A fiery horned adversary adorned in traditional battle ornaments.", caption_ta: "பாரம்பரிய போர் ஆபரணங்களுடன் கூடிய ஆக்ரோஷமான மாய எதிரி." },
-          { img: "assets/art-centipede-spirit.png", title_en: "Creature Sheet · Centipede Spirit", title_ta: "உயிரினம் · பூரான் அரக்கன்", caption_en: "One of the deadly subterranean creatures lurking in the deep caverns.", caption_ta: "ஆழமான குகைகளில் பதுங்கியிருக்கும் கொடிய மாய உயிரினம்." },
-          { img: "assets/art-cavern-spire.png", title_en: "Realm Preview · Rooted Cavern Spire", title_ta: "உலகக் காட்சி · பாதாளக் கோபுரம்", caption_en: "An ancient twisted citadel carved beneath subterranean vaults.", caption_ta: "நிலத்தடி குகைக்குள் செதுக்கப்பட்ட புராதன மர்ம கோபுரம்." }
+          { img: "assets/cover-yali-aattam.png", title_en: "Cover · The Game of the Yalis", title_ta: "அட்டைப்படம் · யாளியின் ஆட்டம்", caption_en: "Illustrated by Artist Puneet — releasing soon.", caption_ta: "ஓவியர் புனீத் வரைந்த யாளியின் ஆட்டம் அட்டைப்படம்." },
+          { img: "assets/sample-aattam-1.jpg", title_en: "Sample Page 1 · Comic Interior", title_ta: "மாதிரிப் பக்கம் 1 · கதைப் பகுதி", caption_en: "Early preview page from யாளியின் ஆட்டம்.", caption_ta: "யாளியின் ஆட்டம் நூலின் முன்னோட்டப் பக்கம் 1." },
+          { img: "assets/sample-aattam-2.jpg", title_en: "Sample Page 2 · Comic Interior", title_ta: "மாதிரிப் பக்கம் 2 · கதைப் பகுதி", caption_en: "Action artwork preview from யாளியின் ஆட்டம்.", caption_ta: "யாளியின் ஆட்டம் நூலின் முன்னோட்டப் பக்கம் 2." },
+          { img: "assets/sample-aattam-3.jpg", title_en: "Sample Page 3 · Comic Interior", title_ta: "மாதிரிப் பக்கம் 3 · கதைப் பகுதி", caption_en: "Character and story preview from யாளியின் ஆட்டம்.", caption_ta: "யாளியின் ஆட்டம் நூலின் முன்னோட்டப் பக்கம் 3." },
+          { img: "assets/sample-aattam-4.png", title_en: "Yali Emblem Plate", title_ta: "யாளி இலச்சினைப் பக்கம்", caption_en: "Series emblem artwork featured in யாளியின் ஆட்டம்.", caption_ta: "யாளி தொடரின் இலச்சினைப் பக்கம்." }
         ],
-        stock: 20,
-        sort: 3
+        stock: 0,
+        sort: 5
       }
     ];
 
     for (const b of seedBooks) {
-      insertBook.run(
-        b.id, b.title_ta, b.title_en, b.tag, b.price, "Mono", "Fiction", "Tamil", b.isbn,
-        b.cover, b.desc_en, b.desc_ta, JSON.stringify(b.samples), b.stock, b.sort
+      upsertBook.run(
+        b.id, b.title_ta, b.title_en, b.tag, b.price, b.original_price, b.offer_badge, b.pages, b.coming_soon,
+        b.format, b.genre, b.language, b.isbn, b.cover, b.desc_en, b.desc_ta, JSON.stringify(b.samples),
+        b.stock, b.sort
       );
     }
-  }
 
-  const bundleCount = db.prepare("SELECT COUNT(*) AS c FROM bundles").get().c;
-  if (bundleCount === 0) {
+    // Remove legacy trilogy bundle if present and ensure the active 4-book reader set bundle exists
+    db.prepare("DELETE FROM bundles WHERE id = 'yali-trilogy'").run();
     db.prepare(`
       INSERT INTO bundles (
         id, title_ta, title_en, badge, description_en, description_ta, book_ids_json, bundle_price, active
       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1)
+      ON CONFLICT(id) DO UPDATE SET
+        title_ta = excluded.title_ta,
+        title_en = excluded.title_en,
+        badge = excluded.badge,
+        description_en = excluded.description_en,
+        description_ta = excluded.description_ta,
+        book_ids_json = excluded.book_ids_json,
+        bundle_price = excluded.bundle_price,
+        active = 1
     `).run(
-      "yali-trilogy",
-      "முழு யாளி தொகுப்பு (3 நூல்கள்)",
-      "Complete Yali Trilogy Set (All 3 Books)",
-      "SAVE ₹38 + FREE SHIPPING",
-      "Collect யாளியின் யுகம், யாளியின் போர், and யாளியின் ஆட்டம் together at a special reader bundle price with complimentary delivery.",
-      "யாளியின் யுகம், யாளியின் போர், யாளியின் ஆட்டம் ஆகிய மூன்று நூல்களையும் சிறப்புச் சலுகை விலையிலும் இலவச அஞ்சலிலும் பெறுங்கள்.",
-      JSON.stringify(["yali-01", "yali-02", "yali-03"]),
-      449
+      "yali-collection",
+      "முழு YALI BOOKS தொகுப்பு (4 நூல்கள் + இலவச பரிசுகள்)",
+      "Complete YALI BOOKS Set (All 4 Available Titles + Free Gifts)",
+      "SAVE ₹47 + FREE SHIPPING + FREE TOTE BAG & BOOKMARK",
+      "Collect யாளியின் யுகம், யாளியின் போர், KARUVATHA, and The Divine Doctor together for ₹599 (regularly ₹646) with complimentary delivery and free Tote Bag + Bookmark.",
+      "யாளியின் யுகம், யாளியின் போர், KARUVATHA மற்றும் The Divine Doctor ஆகிய 4 நூல்களையும் ₹599 சிறப்பு விலையில் இலவச டெலிவரி மற்றும் இலவச பை + புக்மார்க்குடன் பெறுங்கள்.",
+      JSON.stringify(["yali-01", "yali-02", "karuvatha", "divine-doctor"]),
+      599
     );
+
+    db.prepare("INSERT INTO meta (key, value) VALUES ('catalog_version', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value")
+      .run(CATALOG_VERSION);
   }
 
   const adminCount = db.prepare("SELECT COUNT(*) AS c FROM admin_users").get().c;

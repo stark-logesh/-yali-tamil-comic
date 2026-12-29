@@ -72,10 +72,31 @@ a{color:inherit;text-decoration:none}
 .pillars h3{font:600 20px Cinzel,"Noto Serif Tamil",serif;margin:10px 0 8px}
 .pillars p{font-size:13px;line-height:1.8;color:#80674e}
 
+.author-notes-grid{margin-top:46px;display:grid;grid-template-columns:1.35fr 1fr;gap:24px}
+.author-card,.notes-card{background:#fbf4e6;border:1px solid #d5ba8e;padding:24px}
+.author-card{display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:start}
+.author-avatar{width:68px;height:68px;border-radius:50%;background:linear-gradient(135deg,#7b2619,#3a150e);color:#f7d79d;display:grid;place-items:center;font:700 28px Cinzel;flex-shrink:0}
+.author-card h3{font:700 22px Cinzel;margin:6px 0 2px;color:#392117}
+.author-role{font-size:12px;font-weight:700;color:#8c512c;margin-bottom:8px}
+.author-card p{font-size:13px;line-height:1.75;color:#6c5039;margin:0 0 12px}
+.author-links{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;font-weight:700;color:#7f3b1e}
+.author-links a:hover{text-decoration:underline}
+.notes-card ul{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:12px}
+.notes-card li{display:grid;grid-template-columns:26px 1fr;gap:12px;align-items:start;font-size:13px;color:#3a2216}
+.notes-card li small{display:block;font-size:11px;color:#765a42;margin-top:2px}
+.n-icon{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;color:#fff}
+.n-icon.no{background:#8b1e1e}
+.n-icon.ok{background:#1f7a4c}
+
 .books{background:#2b1912;color:#f3e4c9}
 .section-head{display:flex;align-items:end;justify-content:space-between;gap:30px;margin-bottom:34px}
 .section-head h2{color:#f3e4c9}
 .section-head p{max-width:360px;color:#cbb69a;font-size:13px;line-height:1.8;margin:0}
+
+.gifts-promo{background:#fbf4e6;color:#2c180f;border:1px solid #d7a45f;padding:16px 20px;margin-bottom:22px;display:grid;grid-template-columns:130px 1fr;gap:20px;align-items:center}
+.gifts-promo img{width:100%;aspect-ratio:1;object-fit:cover;border:1px solid #c9a774;display:block}
+.gifts-promo h3{margin:0 0 6px;font:700 20px Cinzel,"Noto Serif Tamil",serif;color:#392117}
+.gifts-promo p{margin:0;font-size:13px;color:#624934;line-height:1.65}
 
 .bundle-card{background:linear-gradient(125deg,#3e2217,#21120c);border:1px solid #d7a45f;padding:24px;margin-bottom:28px;display:grid;grid-template-columns:auto 1fr auto;gap:24px;align-items:center}
 .bundle-thumbs{display:flex;align-items:center}
@@ -89,7 +110,7 @@ a{color:inherit;text-decoration:none}
 .bundle-pricing s{color:#a88f70;font-size:15px}
 .bundle-pricing b{color:#f3cc86;font-size:26px}
 
-.book-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.book-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:24px}
 .book-card{background:#f2e6d1;color:#321e14;padding:14px;display:flex;flex-direction:column;border:1px solid #c9a774}
 .book-cover{aspect-ratio:2/3;position:relative;overflow:hidden;background:#22130d;border:1px solid #b78c56;cursor:pointer}
 .book-cover img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .3s}
@@ -103,9 +124,12 @@ a{color:inherit;text-decoration:none}
 .book-sub{font:600 12px Cinzel;color:#87512f;letter-spacing:.8px;margin-bottom:8px}
 .book-desc-short{font-size:12px;line-height:1.65;color:#624a35;margin:0 0 10px}
 .book-specs{font-size:11px;color:#745940;margin:0 0 12px}
-.book-meta{display:flex;align-items:baseline;justify-content:space-between;margin:auto 0 14px;padding-top:10px;border-top:1px solid #dbc6a4}
+.book-meta{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:auto 0 14px;padding-top:10px;border-top:1px solid #dbc6a4}
+.price-wrap{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.orig-price,.detail-orig-price{color:#8c745b;font-size:14px;text-decoration:line-through}
 .price{font-size:21px;font-weight:700;color:#813d24}
-.book-meta small{font-size:11px;color:#755b43}
+.offer-pill{display:inline-block;background:#8b1e1e;color:#fff;padding:3px 7px;font-size:9px;font-weight:700;letter-spacing:.6px;margin-bottom:8px}
+.book-meta small{font-size:11px;color:#755b43;text-align:right}
 .book-actions{display:grid;gap:8px}
 .book-actions-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .note{font-size:11px;color:#cbb394;margin-top:24px}
@@ -115,6 +139,10 @@ a{color:inherit;text-decoration:none}
 .gallery-head{margin-bottom:32px}
 .gallery-head h2{color:#392117}
 .gallery-head p{color:#6f553f}
+.types-feature{background:#f9f1e2;border:1px solid #bd8b4e;padding:20px;margin-bottom:24px;display:grid;grid-template-columns:150px 1fr;gap:22px;align-items:center}
+.types-feature img{width:100%;aspect-ratio:3/4;object-fit:cover;border:1px solid #b58a56;display:block}
+.types-feature h3{margin:6px 0 8px;font:700 22px Cinzel,"Noto Serif Tamil",serif;color:#392117}
+.types-feature p{margin:0 0 14px;font-size:13px;line-height:1.7;color:#624934;max-width:640px}
 .gallery-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
 .art-card{position:relative;aspect-ratio:4/3;overflow:hidden;border:1px solid #b58a56;background:#2a1710;cursor:pointer;padding:0;text-align:left}
 .art-card.tall{aspect-ratio:auto;grid-row:span 2}
@@ -248,6 +276,7 @@ footer p{font:italic 12px Cinzel,"Noto Serif Tamil",serif;margin:0}
   .hero{grid-template-columns:1fr;padding:48px 7vw 64px}
   .hero-visual{min-height:390px;grid-row:1}
   .hero-copy{grid-row:2}
+  .author-notes-grid{grid-template-columns:1fr}
   .bundle-card{grid-template-columns:1fr;text-align:left}
   .bundle-cta{justify-items:start;text-align:left}
   .gallery-grid{grid-template-columns:repeat(2,1fr)}
@@ -274,7 +303,7 @@ footer p{font:italic 12px Cinzel,"Noto Serif Tamil",serif;margin:0}
   .hero h1{font-size:40px}
   .hb-1,.hb-3{width:92px}
   .hb-2{width:108px}
-  .book-grid,.gallery-grid,.track-form{grid-template-columns:1fr!important}
+  .author-card,.gifts-promo,.types-feature,.book-grid,.gallery-grid,.track-form{grid-template-columns:1fr!important}
   .track-steps{grid-template-columns:repeat(2,1fr)}
   .details-cover-wrap{max-width:240px}
 }

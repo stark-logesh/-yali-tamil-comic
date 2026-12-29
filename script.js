@@ -20,7 +20,7 @@ const I18N = {
     heroCtaPrimary: "Explore the books ↗",
     heroCtaSecondary: "Discover the legend →",
     heroFoot: "TAMIL FANTASY · PRINTED MONO EDITIONS · WHATSAPP ORDERING",
-    heroCaption: "Pioneering Tamil fantasy & adventure comic series",
+    heroCaption: "Discover the world of stories",
     aboutKicker: "01 / THE LEGEND · யாளியின் தொகுப்பு",
     aboutTitle: "Ancient roots.<br><em>Untold adventures.</em>",
     emblemTitle: "OFFICIAL SERIES EMBLEM",
@@ -34,14 +34,29 @@ const I18N = {
     pillar2Desc: "Mythical Yali guardians, ancient citadels, and original adventures rooted in Tamil lore.",
     pillar3Tag: "03 · READING SKILLS",
     pillar3Title: "Printed to keep",
-    pillar3Desc: "Tactile Tamil mono comic editions that make reading enjoyable to collect and revisit.",
-    booksKicker: "02 / THE COLLECTION · யாளி காமிக்ஸ்",
+    pillar3Desc: "Tactile Tamil & English paperback mono editions that make reading enjoyable to collect and revisit.",
+    authorKicker: "ABOUT THE AUTHOR · ஆசிரியர் பற்றி",
+    authorRole: "Author · Comic creator · Entrepreneur",
+    authorBio: "Independent Tamil author, comic book creator, and entrepreneur from Tamil Nadu, India. Creator of the Yali comic series (யாளியின் யுகம், யாளியின் போர், யாளியின் ஆட்டம்) as well as KARUVATHA and The Divine Doctor.",
+    watchVideo: "▶ Watch Yali Video ↗",
+    notesKicker: "IMPORTANT NOTES · முக்கிய குறிப்புகள்",
+    noteCod: "COD (Cash on Delivery) not available",
+    noteOverseas: "Shipping overseas not available (India only)",
+    noteDelivery: "Delivery charge added (Free on orders ₹449+)",
+    booksKicker: "02 / THE COLLECTION · YALI BOOKS",
     booksTitle: "Find your next <em>adventure.</em>",
-    booksLead: "Browse printed Tamil editions from the Yali Series. Preview sample pages, submit your delivery request, confirm via WhatsApp, and track your shipment anytime.",
-    booksNote: 'All editions are physical Tamil Mono Fiction books. Standard shipping is ₹40 and <strong>FREE on orders ₹449+</strong>. Need bulk copies? Call or WhatsApp <a href="tel:+918220193588">+91 82201 93588</a>.',
-    galleryKicker: "03 / THE ARTWORK",
-    galleryTitle: "A universe in <em>every detail.</em>",
-    galleryLead: "Realms, guardians, and mythical creatures from the Yali world. Click any artwork to view full size.",
+    booksLead: "Browse printed Tamil & English editions from YALI BOOKS. Preview real interior pages, submit your delivery request, confirm via WhatsApp, and track your shipment anytime.",
+    giftBadge: "FREE GIFTS WITH BOOK PURCHASE",
+    giftTitle: "Free Tote Bag + Bookmark",
+    giftDesc: "Get a complimentary Yali Tote Bag + Bookmark with your book order — featured on the official YALI BOOKS offer.",
+    booksNote: 'All available titles are Paperback Mono editions. Standard shipping within India is ₹40 and <strong>FREE on orders ₹449+</strong>. Need bulk copies? Call or WhatsApp <a href="tel:+918220193588">+91 82201 93588</a>.',
+    galleryKicker: "03 / THE ARTWORK · யாளியின் உலகம்",
+    galleryTitle: "Glimpses of the <em>Yali world.</em>",
+    galleryLead: "Banners, realms, and mythical Yali lore. Click any artwork to enlarge, or flip through the 14-page Types of Yalis guide.",
+    typesKicker: "INTERACTIVE LORE GUIDE · 14 ILLUSTRATED PAGES",
+    typesTitle: "Types of Yalis – யாளிகளின் வகைகள்",
+    typesDesc: "Explore the legendary guardians of South Indian mythology — Mesha Yali, Simha Yali, Gaja Yali, and more — with bilingual Tamil and English descriptions.",
+    typesBtn: "Read 14-Page Yali Guide ↗",
     contactKicker: "04 / GET IN TOUCH",
     contactTitle: "Stay connected.",
     contactLead: "Questions about an edition, school or children's reading copies, or delivery? Send an enquiry directly or reach us by phone, WhatsApp, or email.",
@@ -58,14 +73,15 @@ const I18N = {
     footerQuote: "“Books are among the most wonderful treasures in the world.”",
     cartTitle: "Your cart",
     sumRegular: "Items subtotal",
-    sumDiscount: "Trilogy bundle savings",
+    sumDiscount: "Collection bundle savings",
     sumShipping: "Delivery shipping",
     sumTotal: "Total",
     checkoutBtn: "Proceed to checkout",
     cartWaBtn: "Order cart on WhatsApp ↗",
     cartNote: "Free delivery on orders ₹449 and above; otherwise ₹40 flat shipping.",
     addToCart: "Add to cart +",
-    addBundle: "Add Trilogy Set +",
+    addBundle: "Add 4-Book Set +",
+    comingSoon: "Coming Soon",
     previewPages: "Preview Pages",
     viewDetails: "Details",
     buyWa: "Buy ↗",
@@ -115,14 +131,29 @@ const I18N = {
     pillar2Desc: "தமிழ் மரபில் வேரூன்றிய யாளி காவலர்கள், கோட்டைகள் மற்றும் வீர சாகசங்கள்.",
     pillar3Tag: "03 · வாசிப்புத் திறன்",
     pillar3Title: "சேகரிக்கத்தக்க நூல்கள்",
-    pillar3Desc: "விரும்பிப் படித்துப் பாதுகாத்து வைக்கக்கூடிய அச்சிடப்பட்ட தமிழ் மோனோ பதிப்புகள்.",
-    booksKicker: "02 / நூல் தொகுப்பு · யாளி காமிக்ஸ்",
+    pillar3Desc: "விரும்பிப் படித்துப் பாதுகாத்து வைக்கக்கூடிய அச்சிடப்பட்ட தமிழ் மற்றும் ஆங்கிலப் பதிப்புகள்.",
+    authorKicker: "ஆசிரியர் பற்றி · ABOUT THE AUTHOR",
+    authorRole: "எழுத்தாளர் · காமிக்ஸ் படைப்பாளர் · தொழில்முனைவோர்",
+    authorBio: "தமிழ்நாட்டைச் சேர்ந்த சுயாதீன தமிழ் எழுத்தாளர் மற்றும் காமிக்ஸ் படைப்பாளர். யாளியின் யுகம், யாளியின் போர், யாளியின் ஆட்டம் மற்றும் KARUVATHA, The Divine Doctor நூல்களின் படைப்பாளி.",
+    watchVideo: "▶ யாளி காணொளியைப் பார்க்க ↗",
+    notesKicker: "முக்கிய குறிப்புகள் · IMPORTANT NOTES",
+    noteCod: "COD (Cash on Delivery) கிடைக்காது",
+    noteOverseas: "வெளிநாட்டிற்கு அனுப்ப இயலாது (இந்தியா மட்டும்)",
+    noteDelivery: "டெலிவரி கட்டணம் சேர்க்கப்படும் (₹449+ ஆர்டருக்கு இலவசம்)",
+    booksKicker: "02 / நூல் தொகுப்பு · YALI BOOKS",
     booksTitle: "உங்கள் அடுத்த <em>சாகசத்தைத் தேர்ந்தெடுங்கள்.</em>",
-    booksLead: "யாளி தொடரின் அச்சிடப்பட்ட தமிழ் நூல்களைப் பாருங்கள். மாதிரிப் பக்கங்களைப் பார்வையிட்டு டெலிவரி முகவரியுடன் ஆர்டர் கோரிக்கையைச் சமர்ப்பித்து வாட்ஸ்அப்பில் உறுதிசெய்யலாம்.",
-    booksNote: 'அனைத்து நூல்களும் அச்சிடப்பட்ட தமிழ் மோனோ பதிப்புகள். அஞ்சல் கட்டணம் ₹40; <strong>₹449+ ஆர்டருக்கு இலவசம்</strong>. மொத்த ஆர்டருக்கு: <a href="tel:+918220193588">+91 82201 93588</a>.',
-    galleryKicker: "03 / ஓவியக் கூடம்",
-    galleryTitle: "ஒவ்வொரு காட்சியிலும் <em>ஒரு கற்பனை உலகம்.</em>",
-    galleryLead: "யாளி உலகின் கோட்டைகள், காவலர்கள் மற்றும் மாய உயிரினங்கள். பெரிதாகப் பார்க்கப் படத்தை அழுத்தவும்.",
+    booksLead: "YALI BOOKS வெளியீட்டின் அச்சிடப்பட்ட தமிழ் & ஆங்கில நூல்களைப் பாருங்கள். உண்மையான மாதிரிப் பக்கங்களைப் பார்வையிட்டு வாட்ஸ்அப் வழியாக ஆர்டர் செய்யலாம்.",
+    giftBadge: "நூல் வாங்கினால் இலவச பரிசுகள்",
+    giftTitle: "இலவச பை + புக்மார்க்",
+    giftDesc: "புத்தகம் வாங்கும் வாசகர்களுக்கு இலவச Yali Tote Bag மற்றும் Bookmark வழங்கப்படுகிறது.",
+    booksNote: 'அனைத்து நூல்களும் Paperback Mono பதிப்புகள். இந்தியாவிற்குள் அஞ்சல் கட்டணம் ₹40; <strong>₹449+ ஆர்டருக்கு இலவசம்</strong>. மொத்த ஆர்டருக்கு: <a href="tel:+918220193588">+91 82201 93588</a>.',
+    galleryKicker: "03 / ஓவியக் கூடம் · யாளியின் உலகம்",
+    galleryTitle: "யாளியின் உலகம் — <em>ஒரு பார்வை.</em>",
+    galleryLead: "யாளி உலகின் கொடிகள், கோட்டைகள் மற்றும் மாய உயிரினங்கள். 14 பக்க யாளிகளின் வகைகள் வழிகாட்டியையும் வாசிக்கலாம்.",
+    typesKicker: "சிறப்பு வழிகாட்டி · 14 பக்கங்கள்",
+    typesTitle: "யாளிகளின் வகைகள் – Types of Yalis",
+    typesDesc: "தென்னிந்தியப் புராணங்களின் காவல் தெய்வங்களான மேஷ யாளி, சிம்ம யாளி, கஜ யாளி உள்ளிட்ட வகைகளைப் படங்களுடன் படியுங்கள்.",
+    typesBtn: "14 பக்க வழிகாட்டியைப் படிக்க ↗",
     contactKicker: "04 / தொடர்பு கொள்ள",
     contactTitle: "எங்களுடன் இணையுங்கள்.",
     contactLead: "நூல்கள், பள்ளி/குழந்தைகள் வாசிப்புப் பிரதிகள் அல்லது டெலிவரி குறித்த கேள்விகளுக்கு நேரடியாகத் தொடர்பு கொள்ளவும்.",
@@ -139,14 +170,15 @@ const I18N = {
     footerQuote: "“உலகின் மிக அற்புதமான பொக்கிஷங்களில் புத்தகங்களும் ஒன்று.”",
     cartTitle: "உங்கள் கூடை",
     sumRegular: "நூல்கள் மதிப்பு",
-    sumDiscount: "முழு தொகுப்பு தள்ளுபடி",
+    sumDiscount: "தொகுப்பு தள்ளுபடி",
     sumShipping: "அஞ்சல் கட்டணம்",
     sumTotal: "மொத்தம்",
     checkoutBtn: "ஆர்டர் செய்யத் தொடரவும்",
     cartWaBtn: "வாட்ஸ்அப்பில் ஆர்டர் செய்ய ↗",
     cartNote: "₹449 மற்றும் அதற்கு மேற்பட்ட ஆர்டர்களுக்கு இலவச டெலிவரி; மற்றவர்களுக்கு ₹40.",
     addToCart: "கூடையில் சேர் +",
-    addBundle: "முழு தொகுப்பைச் சேர் +",
+    addBundle: "4 நூல் தொகுப்பைச் சேர் +",
+    comingSoon: "விரைவில் வருகிறது",
     previewPages: "மாதிரிப் பக்கங்கள்",
     viewDetails: "விவரம்",
     buyWa: "வாங்க ↗",
@@ -167,19 +199,30 @@ const I18N = {
 };
 
 const galleryItems = [
-  { src: "assets/art-temple-banners.png", tag: "SANCTUARY", title: "Temple Citadel & Yali Banners" },
+  { src: "assets/banner-1.png", tag: "யாளியின் உலகம்", title: "Royal Purple & Gold Yali Banner", tall: true },
+  { src: "assets/banner-2.png", tag: "யாளியின் உலகம்", title: "War Drummer · டும்!! டும்!!", tall: true },
+  { src: "assets/banner-3.png", tag: "யாளியின் உலகம்", title: "Carved Temple Guardian Relief", tall: true },
+  { src: "assets/art-yali-palace-gate.png", tag: "SANCTUARY", title: "Sunlit Yali Palace Gate" },
+  { src: "assets/art-tamil-village.png", tag: "HOMELAND", title: "Traditional Tamil Village" },
+  { src: "assets/art-dark-sanctum.png", tag: "MYSTERY", title: "The Shadowed Sanctum" },
+  { src: "assets/bookmark-thirukkural.png", tag: "GIFT BOOKMARK", title: "Tirukkural Collector Bookmark" },
+  { src: "assets/art-temple-banners.png", tag: "CITADEL", title: "Temple Citadel & Yali Banners" },
   { src: "assets/art-fortified-kingdom.png", tag: "WORLD BUILDING", title: "The Fortified Kingdom" },
   { src: "assets/art-war-machines.png", tag: "THE LEGION", title: "Yali Banner Siege Engines" },
-  { src: "assets/art-asura-guardian.png", tag: "CHARACTERS", title: "Mythic Warrior Spirit", tall: true },
-  { src: "assets/art-sun-temple.png", tag: "ARCHITECTURE", title: "Sunlit Royal Temple" },
-  { src: "assets/art-ancient-scroll.png", tag: "LORE", title: "Scroll of Ancient Beasts" },
   { src: "assets/art-yali-voyage.png", tag: "ADVENTURE", title: "Yali Aboard the Ship" },
-  { src: "assets/art-centipede-spirit.png", tag: "CREATURES", title: "Centipede Spirit", tall: true },
-  { src: "assets/art-yali-forest.png", tag: "STORYTELLING", title: "Forest Encounter" },
-  { src: "assets/art-octopus-fiend.png", tag: "MYTHIC FOES", title: "Tentacled Abyss Fiend" },
-  { src: "assets/art-cavern-spire.png", tag: "REALMS", title: "Rooted Cavern Spire" },
-  { src: "assets/art-shadowed-cave.png", tag: "MYSTERY", title: "The Shadowed Cavern" }
+  { src: "assets/art-ancient-scroll.png", tag: "LORE", title: "Scroll of Ancient Beasts" }
 ];
+
+const typesOfYalisPages = Array.from({ length: 14 }, (_, i) => {
+  const num = String(i + 1).padStart(2, "0");
+  return {
+    img: `assets/types-${num}.jpg`,
+    title_en: i === 0 ? "Cover · Types of Yalis" : `Types of Yalis · Page ${i + 1}`,
+    title_ta: i === 0 ? "அட்டைப்படம் · யாளிகளின் வகைகள்" : `யாளிகளின் வகைகள் · பக்கம் ${i + 1}`,
+    caption_en: "From the illustrated guide: The Legendary Guardians of South Indian Mythology.",
+    caption_ta: "தென்னிந்தியப் புராணங்களின் காவல் தெய்வங்களான யாளிகளின் வகைகள் வழிகாட்டி."
+  };
+});
 
 const $ = s => document.querySelector(s);
 
@@ -258,6 +301,7 @@ async function loadCatalog() {
 function getBundleBookStock(bundle) {
   const bundleBooks = bundle.book_ids.map(id => books.find(b => b.id === id)).filter(Boolean);
   if (bundleBooks.length !== bundle.book_ids.length) return 0;
+  if (bundleBooks.some(b => b.coming_soon)) return 0;
   return Math.min(...bundleBooks.map(b => b.stock));
 }
 
@@ -304,11 +348,27 @@ function renderBundleBanner() {
 function renderBooks() {
   $("#book-grid").innerHTML = books.map(p => {
     const desc = lang === "ta" ? (p.description_ta || p.description_en) : p.description_en;
-    const stockBadge = p.stock <= 0
-      ? `<span class="stock-badge out">${t("outOfStock")}</span>`
-      : p.stock <= 5
-        ? `<span class="stock-badge low">${lang === "ta" ? `மீதம் ${p.stock}` : `Only ${p.stock} left`}</span>`
-        : `<span class="stock-badge">${lang === "ta" ? "கையிருப்பில்" : "In Stock"}</span>`;
+    const stockBadge = p.coming_soon
+      ? `<span class="stock-badge low">${t("comingSoon")}</span>`
+      : p.stock <= 0
+        ? `<span class="stock-badge out">${t("outOfStock")}</span>`
+        : p.stock <= 5
+          ? `<span class="stock-badge low">${lang === "ta" ? `மீதம் ${p.stock}` : `Only ${p.stock} left`}</span>`
+          : `<span class="stock-badge">${lang === "ta" ? "கையிருப்பில்" : "In Stock"}</span>`;
+
+    const priceHtml = p.coming_soon
+      ? `<span class="price">${t("comingSoon")}</span>`
+      : `<div class="price-wrap">${p.original_price > p.price ? `<s class="orig-price">${money(p.original_price)}</s>` : ""}<span class="price">${money(p.price)}</span></div>`;
+
+    const specsLine = [p.format, p.language, p.pages > 0 ? `${p.pages} Pages` : ""].filter(Boolean).join(" · ");
+
+    const primaryAction = p.coming_soon
+      ? `<button class="btn gold" data-coming="${p.id}">${t("comingSoon")}</button>`
+      : `<button class="btn gold" data-add="${p.id}" ${p.stock <= 0 ? "disabled" : ""}>${p.stock <= 0 ? t("outOfStock") : t("addToCart")}</button>`;
+
+    const waAction = p.coming_soon
+      ? `<button class="btn wa" data-coming="${p.id}">${t("comingSoon")}</button>`
+      : `<a class="btn wa" href="${waLink(`Hello, I want to buy ${p.title_ta} - ${money(p.price)}`)}" target="_blank" rel="noopener">${t("buyWa")}</a>`;
 
     return `
       <article class="book-card">
@@ -318,23 +378,22 @@ function renderBooks() {
           ${stockBadge}
         </div>
         <div class="book-info">
+          ${p.offer_badge ? `<span class="offer-pill">${p.offer_badge}</span>` : ""}
           <h3>${p.title_ta}</h3>
           <div class="book-sub">${p.title_en}</div>
           <p class="book-desc-short">${desc}</p>
-          <p class="book-specs">${p.format} · ${p.genre} · ${p.language}</p>
+          <p class="book-specs">${specsLine}</p>
           <div class="book-meta">
-            <span class="price">${money(p.price)}</span>
+            ${priceHtml}
             <small>ISBN: ${p.isbn}</small>
           </div>
           <div class="book-actions">
-            <button class="btn gold" data-add="${p.id}" ${p.stock <= 0 ? "disabled" : ""}>
-              ${p.stock <= 0 ? t("outOfStock") : t("addToCart")}
-            </button>
+            ${primaryAction}
             <div class="book-actions-row">
               <button class="btn ghost" data-preview="${p.id}">${t("previewPages")}</button>
               <button class="btn ghost" data-detail="${p.id}">${t("viewDetails")}</button>
             </div>
-            <a class="btn wa" href="${waLink(`Hello, I want to buy ${p.title_ta} - ${money(p.price)}`)}" target="_blank" rel="noopener">${t("buyWa")}</a>
+            ${waAction}
           </div>
         </div>
       </article>
@@ -343,6 +402,9 @@ function renderBooks() {
 
   document.querySelectorAll("[data-add]").forEach(b => {
     b.onclick = () => addCartItem(b.dataset.add);
+  });
+  document.querySelectorAll("[data-coming]").forEach(b => {
+    b.onclick = () => alert(lang === "ta" ? "இந்தப் புத்தகம் விரைவில் வெளியிடப்படும்!" : "This book will be released soon! Preview its sample pages in the meantime.");
   });
   document.querySelectorAll("[data-detail], [data-book]").forEach(el => {
     el.onclick = () => openDetails(el.dataset.detail || el.dataset.book);
@@ -407,11 +469,11 @@ function computeCartTotals() {
   }
 
   let autoSetDiscount = 0;
-  const trilogy = bundles.find(b => b.id === "yali-trilogy");
-  if (trilogy && trilogy.book_ids.length > 0 && trilogy.savings > 0) {
-    const completeSets = Math.min(...trilogy.book_ids.map(id => individualBookCounts[id] || 0));
+  const activeBundle = bundles.find(b => b.id === "yali-collection") || bundles[0];
+  if (activeBundle && activeBundle.book_ids.length > 0 && activeBundle.savings > 0) {
+    const completeSets = Math.min(...activeBundle.book_ids.map(id => individualBookCounts[id] || 0));
     if (completeSets > 0) {
-      autoSetDiscount = completeSets * trilogy.savings;
+      autoSetDiscount = completeSets * activeBundle.savings;
     }
   }
 
@@ -521,21 +583,43 @@ function openDetails(id) {
   $("#detail-title").textContent = p.title_ta;
   $("#detail-subtitle").textContent = p.title_en;
   $("#detail-desc").textContent = lang === "ta" ? (p.description_ta || p.description_en) : p.description_en;
-  $("#detail-price").textContent = money(p.price);
+
+  const origEl = $("#detail-orig-price");
+  if (p.original_price > p.price && !p.coming_soon) {
+    origEl.textContent = money(p.original_price);
+    origEl.hidden = false;
+  } else {
+    origEl.hidden = true;
+  }
+  $("#detail-price").textContent = p.coming_soon ? t("comingSoon") : money(p.price);
 
   const stockEl = $("#detail-stock");
-  stockEl.className = `stock-pill${p.stock <= 0 ? " out" : ""}`;
-  stockEl.textContent = p.stock <= 0 ? t("outOfStock") : `${p.stock} ${lang === "ta" ? "நூல்கள் கையிருப்பில்" : "in stock"}`;
+  stockEl.className = `stock-pill${(!p.coming_soon && p.stock <= 0) ? " out" : ""}`;
+  stockEl.textContent = p.coming_soon
+    ? t("comingSoon")
+    : p.stock <= 0
+      ? t("outOfStock")
+      : `${p.stock} ${lang === "ta" ? "நூல்கள் கையிருப்பில்" : "in stock"}`;
 
   $("#detail-format").textContent = p.format;
   $("#detail-genre").textContent = p.genre;
   $("#detail-language").textContent = p.language;
+  if (p.pages > 0) {
+    $("#detail-pages").textContent = `${p.pages}`;
+    $("#detail-pages-row").hidden = false;
+  } else {
+    $("#detail-pages-row").hidden = true;
+  }
   $("#detail-isbn").textContent = p.isbn;
 
   const addBtn = $("#detail-add");
-  addBtn.disabled = p.stock <= 0;
-  addBtn.textContent = p.stock <= 0 ? t("outOfStock") : t("addToCart");
+  addBtn.disabled = !p.coming_soon && p.stock <= 0;
+  addBtn.textContent = p.coming_soon ? t("comingSoon") : (p.stock <= 0 ? t("outOfStock") : t("addToCart"));
   addBtn.onclick = () => {
+    if (p.coming_soon) {
+      alert(lang === "ta" ? "இந்தப் புத்தகம் விரைவில் வெளியிடப்படும்!" : "This book will be released soon!");
+      return;
+    }
     $("#details-modal").classList.remove("show");
     addCartItem(p.id);
   };
@@ -543,8 +627,34 @@ function openDetails(id) {
     $("#details-modal").classList.remove("show");
     openPreview(p.id);
   };
-  $("#detail-wa").href = waLink(`Hello, I want to buy ${p.title_ta} - ${money(p.price)}`);
+  const waBtn = $("#detail-wa");
+  if (p.coming_soon) {
+    waBtn.href = "#";
+    waBtn.onclick = e => {
+      e.preventDefault();
+      alert(lang === "ta" ? "இந்தப் புத்தகம் விரைவில் வெளியிடப்படும்!" : "This book will be released soon!");
+    };
+    waBtn.textContent = t("comingSoon");
+  } else {
+    waBtn.onclick = null;
+    waBtn.href = waLink(`Hello, I want to buy ${p.title_ta} - ${money(p.price)}`);
+    waBtn.textContent = t("buyWa");
+  }
   $("#details-modal").classList.add("show");
+}
+
+function openTypesGuide() {
+  previewState = {
+    book: {
+      tag: "LORE GUIDE · 14 PAGES",
+      title_ta: "யாளிகளின் வகைகள்",
+      title_en: "Types of Yalis",
+      sample_pages: typesOfYalisPages
+    },
+    index: 0
+  };
+  renderPreviewPage();
+  $("#preview-modal").classList.add("show");
 }
 
 function openPreview(id) {
@@ -908,6 +1018,7 @@ $("#nav").querySelectorAll("a").forEach(a => {
 });
 
 $("#year").textContent = new Date().getFullYear();
+$("#open-types-guide").onclick = openTypesGuide;
 applyTranslations();
 renderGallery();
 loadCatalog();

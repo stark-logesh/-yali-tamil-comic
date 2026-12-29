@@ -39,12 +39,13 @@ test("Storefront catalog, healthcheck, security whitelist, WhatsApp order flow, 
   const rzpWebhook = await fetch(`${base}/api/payments/razorpay/webhook`, { method: "POST" });
   assert.equal(rzpWebhook.status, 404);
 
-  // 3. Catalog endpoint
+  // 3. Catalog endpoint (5 books including coming soon யாளியின் ஆட்டம் + 4-book bundle)
   const catRes = await fetch(`${base}/api/catalog`);
   assert.equal(catRes.status, 200);
   const cat = await catRes.json();
-  assert.equal(cat.books.length, 3);
+  assert.equal(cat.books.length, 5);
   assert.equal(cat.bundles.length, 1);
+  assert.equal(cat.books.find(b => b.id === "yali-03").coming_soon, true);
   assert.equal(cat.shipping.standardFee, 40);
   assert.equal(cat.shipping.freeThreshold, 449);
   assert.equal(cat.paymentMode, undefined);
@@ -126,7 +127,7 @@ test("Storefront catalog, healthcheck, security whitelist, WhatsApp order flow, 
   const catAfterDup = await (await fetch(`${base}/api/catalog`)).json();
   assert.equal(catAfterDup.books.find(b => b.id === "yali-02").stock, 23);
 
-  // 6. All 3 books -> Trilogy ₹38 discount + FREE shipping (449), status AWAITING_CONFIRMATION
+  // 6. All 4 available books -> Collection ₹47 discount + FREE shipping (646 - 47 = 599), status AWAITING_CONFIRMATION
   const setRes = await fetch(`${base}/api/orders`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -139,16 +140,17 @@ test("Storefront catalog, healthcheck, security whitelist, WhatsApp order flow, 
       items: [
         { type: "book", id: "yali-01", qty: 1 },
         { type: "book", id: "yali-02", qty: 1 },
-        { type: "book", id: "yali-03", qty: 1 }
+        { type: "book", id: "karuvatha", qty: 1 },
+        { type: "book", id: "divine-doctor", qty: 1 }
       ]
     })
   });
   assert.equal(setRes.status, 201);
   const setData = await setRes.json();
-  assert.equal(setData.order.subtotal, 487);
-  assert.equal(setData.order.discount, 38);
+  assert.equal(setData.order.subtotal, 646);
+  assert.equal(setData.order.discount, 47);
   assert.equal(setData.order.shipping_fee, 0);
-  assert.equal(setData.order.total, 449);
+  assert.equal(setData.order.total, 599);
   assert.equal(setData.order.payment_status, "AWAITING_CONFIRMATION");
   assert.equal(setData.order.order_status, "PLACED");
 
@@ -162,7 +164,20 @@ test("Storefront catalog, healthcheck, security whitelist, WhatsApp order flow, 
   assert.equal(trackData.order.payment_status, "AWAITING_CONFIRMATION");
   assert.match(trackData.order.events[0].note, /WhatsApp/i);
 
-  // 8. Reject overselling
+  // 8. Reject coming-soon book & overselling
+  const soonRes = await fetch(`${base}/api/orders`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      customer_name: "Early Fan",
+      phone: "9988776655",
+      address: "Coimbatore",
+      pincode: "641001",
+      items: [{ type: "book", id: "yali-03", qty: 1 }]
+    })
+  });
+  assert.equal(soonRes.status, 400);
+
   const overRes = await fetch(`${base}/api/orders`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -171,7 +186,7 @@ test("Storefront catalog, healthcheck, security whitelist, WhatsApp order flow, 
       phone: "9988776655",
       address: "Coimbatore",
       pincode: "641001",
-      items: [{ type: "book", id: "yali-03", qty: 50 }]
+      items: [{ type: "book", id: "karuvatha", qty: 50 }]
     })
   });
   assert.equal(overRes.status, 400);
@@ -203,7 +218,7 @@ test("Admin auth, order fulfillment, stock restoration on cancel, book delete, a
       phone: "9000011111",
       address: "Trichy",
       pincode: "620001",
-      items: [{ type: "book", id: "yali-03", qty: 2 }]
+      items: [{ type: "book", id: "karuvatha", qty: 2 }]
     })
   });
   assert.equal(ordRes.status, 201);
@@ -224,7 +239,7 @@ test("Admin auth, order fulfillment, stock restoration on cancel, book delete, a
   const dash = await dashRes.json();
   assert.equal(dash.orders.length, 1);
   assert.equal(dash.inquiries.length, 1);
-  assert.equal(dash.books.find(b => b.id === "yali-03").stock, 18);
+  assert.equal(dash.books.find(b => b.id === "karuvatha").stock, 23);
 
   // Confirm & mark paid manually by admin, then cancel to test stock restore
   const shipRes = await fetch(`${base}/api/admin/orders/${dash.orders[0].id}`, {
@@ -251,10 +266,10 @@ test("Admin auth, order fulfillment, stock restoration on cancel, book delete, a
   assert.equal(cancelRes.status, 200);
 
   const dashAfter = await (await fetch(`${base}/api/admin/dashboard`, { headers: { Cookie: cookie } })).json();
-  assert.equal(dashAfter.books.find(b => b.id === "yali-03").stock, 20);
+  assert.equal(dashAfter.books.find(b => b.id === "karuvatha").stock, 25);
 
   // Book delete route
-  const unauthDel = await fetch(`${base}/api/admin/books/yali-03`, { method: "DELETE" });
+  const unauthDel = await fetch(`${base}/api/admin/books/divine-doctor`, { method: "DELETE" });
   assert.equal(unauthDel.status, 401);
 
   const missingDel = await fetch(`${base}/api/admin/books/nonexistent`, {
@@ -263,13 +278,13 @@ test("Admin auth, order fulfillment, stock restoration on cancel, book delete, a
   });
   assert.equal(missingDel.status, 404);
 
-  const delRes = await fetch(`${base}/api/admin/books/yali-03`, {
+  const delRes = await fetch(`${base}/api/admin/books/divine-doctor`, {
     method: "DELETE",
     headers: { Cookie: cookie }
   });
   assert.equal(delRes.status, 200);
   const catAfterDel = await (await fetch(`${base}/api/catalog`)).json();
-  assert.equal(catAfterDel.books.length, 2);
+  assert.equal(catAfterDel.books.length, 4);
   assert.equal(catAfterDel.bundles.length, 0);
 });
 

@@ -151,6 +151,14 @@ async function runCheckoutJourney({ viewport, name, phone, address, pincode, blo
     const trackText = await page.textContent("#track-result");
     assert.match(trackText, new RegExp(orderRef));
     assert.match(trackText, /Awaiting/i);
+    await page.click("#track-close");
+
+    // Verify 14-page Types of Yalis guide opens in the preview reader
+    await page.click("#open-types-guide");
+    await page.waitForSelector("#preview-modal.show");
+    const counter = await page.textContent("#preview-counter");
+    assert.equal(counter.trim(), "1 / 14");
+    await page.click("#preview-close");
 
     assert.deepEqual(pageErrors, [], `Unexpected page errors: ${pageErrors.join("; ")}`);
   } finally {
