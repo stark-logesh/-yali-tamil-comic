@@ -17,9 +17,15 @@ async function startTestServer(extraOpts = {}) {
   return { server, base, app };
 }
 
-test("Storefront catalog, security whitelist, WhatsApp/COD order flow, and stock rules", async t => {
+test("Storefront catalog, healthcheck, security whitelist, WhatsApp order flow, and stock rules", async t => {
   const { server, base } = await startTestServer();
   t.after(() => server.close());
+
+  // 0. Healthcheck for Render
+  const healthRes = await fetch(`${base}/healthz`);
+  assert.equal(healthRes.status, 200);
+  const health = await healthRes.json();
+  assert.equal(health.ok, true);
 
   // 1. Security: never expose .env, server.js, or db files
   for (const sensitive of ["/.env", "/server.js", "/db.js", "/data/yali.db"]) {
@@ -43,23 +49,25 @@ test("Storefront catalog, security whitelist, WhatsApp/COD order flow, and stock
   assert.equal(cat.shipping.freeThreshold, 449);
   assert.equal(cat.paymentMode, undefined);
 
-  // 4. Reject online payment gateway method
-  const rzpOrderRes = await fetch(`${base}/api/orders`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      customer_name: "Test",
-      phone: "9876543210",
-      address: "Madurai",
-      pincode: "625001",
-      payment_method: "RAZORPAY",
-      items: [{ type: "book", id: "yali-01", qty: 1 }]
-    })
-  });
-  assert.equal(rzpOrderRes.status, 400);
+  // 4. Reject COD, WHATSAPP_UPI, and RAZORPAY payment methods
+  for (const disallowed of ["COD", "WHATSAPP_UPI", "RAZORPAY"]) {
+    const badMethodRes = await fetch(`${base}/api/orders`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        customer_name: "Test",
+        phone: "9876543210",
+        address: "Madurai",
+        pincode: "625001",
+        payment_method: disallowed,
+        items: [{ type: "book", id: "yali-01", qty: 1 }]
+      })
+    });
+    assert.equal(badMethodRes.status, 400, `Expected 400 for payment_method=${disallowed}`);
+  }
 
-  // 5. Single book COD order -> adds ₹40 shipping (149 + 40 = 189), labeled awaiting confirmation
-  const codRes = await fetch(`${base}/api/orders`, {
+  // 5. Single book WhatsApp order -> adds ₹40 shipping (149 + 40 = 189), status AWAITING_CONFIRMATION
+  const waRes = await fetch(`${base}/api/orders`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
@@ -67,19 +75,19 @@ test("Storefront catalog, security whitelist, WhatsApp/COD order flow, and stock
       phone: "9876543210",
       address: "12 Temple Street, Madurai",
       pincode: "625001",
-      payment_method: "COD",
       items: [{ type: "book", id: "yali-01", qty: 1 }]
     })
   });
-  assert.equal(codRes.status, 201);
-  const codData = await codRes.json();
-  assert.ok(codData.order.order_ref.startsWith("YALI-"));
-  assert.equal(codData.order.subtotal, 149);
-  assert.equal(codData.order.shipping_fee, 40);
-  assert.equal(codData.order.total, 189);
-  assert.equal(codData.order.payment_status, "AWAITING_CONFIRMATION");
-  assert.equal(codData.order.order_status, "PLACED");
-  assert.equal(codData.razorpay, undefined);
+  assert.equal(waRes.status, 201);
+  const waData = await waRes.json();
+  assert.ok(waData.order.order_ref.startsWith("YALI-"));
+  assert.equal(waData.order.subtotal, 149);
+  assert.equal(waData.order.shipping_fee, 40);
+  assert.equal(waData.order.total, 189);
+  assert.equal(waData.order.payment_method, "WHATSAPP");
+  assert.equal(waData.order.payment_status, "AWAITING_CONFIRMATION");
+  assert.equal(waData.order.order_status, "PLACED");
+  assert.equal(waData.razorpay, undefined);
 
   // 5b. Duplicate submission with same idempotency_key returns existing order without deducting stock twice
   const dupKey = "dup-test-key-001";
@@ -91,7 +99,6 @@ test("Storefront catalog, security whitelist, WhatsApp/COD order flow, and stock
       phone: "9876501234",
       address: "Madurai",
       pincode: "625001",
-      payment_method: "COD",
       idempotency_key: dupKey,
       items: [{ type: "book", id: "yali-02", qty: 2 }]
     })
@@ -107,7 +114,6 @@ test("Storefront catalog, security whitelist, WhatsApp/COD order flow, and stock
       phone: "9876501234",
       address: "Madurai",
       pincode: "625001",
-      payment_method: "COD",
       idempotency_key: dupKey,
       items: [{ type: "book", id: "yali-02", qty: 2 }]
     })
@@ -120,7 +126,7 @@ test("Storefront catalog, security whitelist, WhatsApp/COD order flow, and stock
   const catAfterDup = await (await fetch(`${base}/api/catalog`)).json();
   assert.equal(catAfterDup.books.find(b => b.id === "yali-02").stock, 23);
 
-  // 6. All 3 books via WhatsApp UPI arrangement -> Trilogy ₹38 discount + FREE shipping (449), NOT falsely marked paid
+  // 6. All 3 books -> Trilogy ₹38 discount + FREE shipping (449), status AWAITING_CONFIRMATION
   const setRes = await fetch(`${base}/api/orders`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -129,7 +135,7 @@ test("Storefront catalog, security whitelist, WhatsApp/COD order flow, and stock
       phone: "9123456789",
       address: "45 Anna Salai, Chennai",
       pincode: "600002",
-      payment_method: "WHATSAPP_UPI",
+      payment_method: "WHATSAPP",
       items: [
         { type: "book", id: "yali-01", qty: 1 },
         { type: "book", id: "yali-02", qty: 1 },
@@ -143,7 +149,7 @@ test("Storefront catalog, security whitelist, WhatsApp/COD order flow, and stock
   assert.equal(setData.order.discount, 38);
   assert.equal(setData.order.shipping_fee, 0);
   assert.equal(setData.order.total, 449);
-  assert.equal(setData.order.payment_status, "AWAITING_PAYMENT");
+  assert.equal(setData.order.payment_status, "AWAITING_CONFIRMATION");
   assert.equal(setData.order.order_status, "PLACED");
 
   // 7. Order tracking requires matching phone digits & returns awaiting WhatsApp event
@@ -153,7 +159,7 @@ test("Storefront catalog, security whitelist, WhatsApp/COD order flow, and stock
   assert.equal(okTrack.status, 200);
   const trackData = await okTrack.json();
   assert.equal(trackData.order.order_status, "PLACED");
-  assert.equal(trackData.order.payment_status, "AWAITING_PAYMENT");
+  assert.equal(trackData.order.payment_status, "AWAITING_CONFIRMATION");
   assert.match(trackData.order.events[0].note, /WhatsApp/i);
 
   // 8. Reject overselling
@@ -165,7 +171,6 @@ test("Storefront catalog, security whitelist, WhatsApp/COD order flow, and stock
       phone: "9988776655",
       address: "Coimbatore",
       pincode: "641001",
-      payment_method: "COD",
       items: [{ type: "book", id: "yali-03", qty: 50 }]
     })
   });
@@ -198,7 +203,6 @@ test("Admin auth, order fulfillment, stock restoration on cancel, book delete, a
       phone: "9000011111",
       address: "Trichy",
       pincode: "620001",
-      payment_method: "COD",
       items: [{ type: "book", id: "yali-03", qty: 2 }]
     })
   });
@@ -269,7 +273,7 @@ test("Admin auth, order fulfillment, stock restoration on cancel, book delete, a
   assert.equal(catAfterDel.bundles.length, 0);
 });
 
-test("Non-destructive SQLite migration preserves existing orders while allowing WHATSAPP_UPI", t => {
+test("Non-destructive SQLite migration preserves existing orders while allowing WHATSAPP", t => {
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "yali-migrate-"));
   const dbPath = path.join(tmpDir, "legacy.db");
   let migrated = null;
@@ -327,8 +331,8 @@ test("Non-destructive SQLite migration preserves existing orders while allowing 
   assert.equal(events.length, 1);
 
   migrated.prepare(`
-    INSERT INTO orders (order_ref, customer_name, phone, address, pincode, items_json, subtotal, total, payment_method, payment_status)
-    VALUES ('YALI-NEW-2', 'WhatsApp Buyer', '9876511111', 'Erode', '638001', '[]', 149, 189, 'WHATSAPP_UPI', 'AWAITING_PAYMENT')
+    INSERT INTO orders (order_ref, customer_name, phone, address, pincode, items_json, subtotal, total, payment_method, payment_status, idempotency_key)
+    VALUES ('YALI-NEW-2', 'WhatsApp Buyer', '9876511111', 'Erode', '638001', '[]', 149, 189, 'WHATSAPP', 'AWAITING_CONFIRMATION', 'idem-2')
   `).run();
   assert.equal(migrated.prepare("SELECT COUNT(*) c FROM orders").get().c, 2);
 });

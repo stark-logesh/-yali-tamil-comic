@@ -19,7 +19,7 @@ const I18N = {
     heroQuote: "“Books are among the most wonderful treasures in the world.”",
     heroCtaPrimary: "Explore the books ↗",
     heroCtaSecondary: "Discover the legend →",
-    heroFoot: "TAMIL FANTASY · PRINTED MONO EDITIONS · WHATSAPP & COD ORDERING",
+    heroFoot: "TAMIL FANTASY · PRINTED MONO EDITIONS · WHATSAPP ORDERING",
     heroCaption: "Pioneering Tamil fantasy & adventure comic series",
     aboutKicker: "01 / THE LEGEND · யாளியின் தொகுப்பு",
     aboutTitle: "Ancient roots.<br><em>Untold adventures.</em>",
@@ -71,13 +71,12 @@ const I18N = {
     buyWa: "Buy ↗",
     outOfStock: "Out of stock",
     checkoutKicker: "PHYSICAL DELIVERY",
-    checkoutTitle: "Delivery & Payment",
+    checkoutTitle: "Delivery Details",
     chkName: "Full name",
     chkPhone: "Mobile number",
     chkEmail: "Email (optional)",
     chkAddr: "Full delivery address",
     chkPin: "PIN code",
-    chkPay: "Payment preference",
     chkSubmit: "Submit Order Request",
     chkNote: "Generates an order reference and shows your summary before opening WhatsApp for confirmation.",
     trackKicker: "LIVE ORDER STATUS",
@@ -101,7 +100,7 @@ const I18N = {
     heroQuote: "“உலகின் மிக அற்புதமான பொக்கிஷங்களில் புத்தகங்களும் ஒன்று.”",
     heroCtaPrimary: "நூல்களைப் பார்க்க ↗",
     heroCtaSecondary: "தொன்மத்தை அறிய →",
-    heroFoot: "தமிழ் கற்பனை · அச்சிடப்பட்ட நூல்கள் · வாட்ஸ்அப் & COD வசதி",
+    heroFoot: "தமிழ் கற்பனை · அச்சிடப்பட்ட நூல்கள் · வாட்ஸ்அப் ஆர்டர் வசதி",
     heroCaption: "தமிழ் கற்பனை மற்றும் சாகச காமிக்ஸ் தொடர்",
     aboutKicker: "01 / தொன்மம் · யாளியின் தொகுப்பு",
     aboutTitle: "பண்டைய வேர்கள்.<br><em>புதிய சாகசங்கள்.</em>",
@@ -153,13 +152,12 @@ const I18N = {
     buyWa: "வாங்க ↗",
     outOfStock: "கையிருப்பில் இல்லை",
     checkoutKicker: "நேரடி அஞ்சல் டெலிவரி",
-    checkoutTitle: "முகவரி & கட்டணம்",
+    checkoutTitle: "டெலிவரி விவரங்கள்",
     chkName: "முழுப் பெயர்",
     chkPhone: "கைபேசி எண்",
     chkEmail: "மின்னஞ்சல் (விருப்பம்)",
     chkAddr: "முழு டெலிவரி முகவரி",
     chkPin: "பின் குறியீடு (PIN)",
-    chkPay: "கட்டண விருப்பம்",
     chkSubmit: "ஆர்டர் கோரிக்கையைச் சமர்ப்பிக்கவும்",
     chkNote: "உங்கள் ஆர்டர் குறிப்பு எண் உருவாக்கப்பட்டு, வாட்ஸ்அப்பில் உறுதிசெய்யும் முன் விவரங்கள் காட்டப்படும்.",
     trackKicker: "ஆர்டர் நிலை",
@@ -635,17 +633,14 @@ function renderCheckoutSummary() {
   `;
 }
 
-function formatPaymentMethod(method) {
-  if (method === "WHATSAPP_UPI") return lang === "ta" ? "UPI / வாட்ஸ்அப் வழியாக ஏற்பாடு" : "UPI / Arrange via WhatsApp";
-  if (method === "COD") return lang === "ta" ? "பொருள் பெறும்போது பணம் (COD)" : "Cash on Delivery (COD)";
-  return method;
+function formatOrderMethod(method) {
+  if (method === "WHATSAPP") return lang === "ta" ? "வாட்ஸ்அப் உறுதிப்படுத்தல்" : "WhatsApp Confirmation";
+  return method || (lang === "ta" ? "வாட்ஸ்அப் உறுதிப்படுத்தல்" : "WhatsApp Confirmation");
 }
 
 function formatPaymentStatus(status) {
   const map = {
     AWAITING_CONFIRMATION: lang === "ta" ? "வாட்ஸ்அப் உறுதிப்படுத்தலுக்காகக் காத்திருக்கிறது" : "Awaiting WhatsApp Confirmation",
-    AWAITING_PAYMENT: lang === "ta" ? "வாட்ஸ்அப் கட்டண ஏற்பாட்டிற்காகக் காத்திருக்கிறது" : "Awaiting Payment Arrangement (WhatsApp)",
-    COD_PENDING: lang === "ta" ? "COD உறுதிப்படுத்தலுக்காகக் காத்திருக்கிறது" : "Awaiting COD Confirmation",
     PENDING: lang === "ta" ? "நிலுவையில் உள்ளது" : "Pending Confirmation",
     PAID: lang === "ta" ? "கட்டணம் செலுத்தப்பட்டது" : "Paid",
     FAILED: lang === "ta" ? "தோல்வி" : "Failed",
@@ -667,7 +662,7 @@ function showSuccessReceipt(order) {
     <div class="r-row"><span>Customer</span><b>${order.customer_name}</b></div>
     <div class="r-row"><span>Mobile</span><span>${order.phone}</span></div>
     <div class="r-row"><span>Address</span><span>${order.address}, PIN ${order.pincode}</span></div>
-    <div class="r-row"><span>Payment Preference</span><b>${formatPaymentMethod(order.payment_method)}</b></div>
+    <div class="r-row"><span>Order Channel</span><b>${formatOrderMethod(order.payment_method)}</b></div>
     <div class="r-row"><span>Status</span><b>${formatPaymentStatus(order.payment_status)}</b></div>
     ${itemsHtml}
     ${order.discount > 0 ? `<div class="r-row"><span>Bundle Savings</span><span>−${money(order.discount)}</span></div>` : ""}
@@ -680,7 +675,6 @@ function showSuccessReceipt(order) {
     `Hello, I submitted a Yali order request (${order.order_ref}):\n` +
     `Items: ${itemsText}\n` +
     `Total: ${money(order.total)}\n` +
-    `Payment Preference: ${formatPaymentMethod(order.payment_method)}\n` +
     `Status: ${formatPaymentStatus(order.payment_status)}\n` +
     `Name: ${order.customer_name}\n` +
     `Phone: ${order.phone}\n` +
@@ -734,7 +728,7 @@ $("#checkout-form").onsubmit = async e => {
         email: f.get("email"),
         address: f.get("address"),
         pincode: f.get("pincode"),
-        payment_method: f.get("payment"),
+        payment_method: "WHATSAPP",
         idempotency_key: checkoutIdempotencyKey,
         items: itemsPayload
       })
@@ -837,7 +831,7 @@ $("#track-form").onsubmit = async e => {
     resEl.innerHTML = `
       <div class="track-steps">${stepsHtml}</div>
       <div class="track-box">
-        <div><b>Order Ref:</b> ${o.order_ref} · <b>Payment:</b> ${formatPaymentMethod(o.payment_method)} (${formatPaymentStatus(o.payment_status)})</div>
+        <div><b>Order Ref:</b> ${o.order_ref} · <b>Channel:</b> ${formatOrderMethod(o.payment_method)} (${formatPaymentStatus(o.payment_status)})</div>
         <div><b>Items:</b> ${itemsHtml} · <b>Total:</b> ${money(o.total)}</div>
         ${o.tracking_number ? `<div><b>Courier:</b> ${o.courier_name || "India Post / Courier"} · <b>Tracking #:</b> ${o.tracking_number}</div>` : ""}
         <ul class="track-events">${eventsHtml}</ul>

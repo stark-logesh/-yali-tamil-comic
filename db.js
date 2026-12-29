@@ -16,7 +16,7 @@ function verifyPassword(password, stored) {
   return actual.length === expected.length && crypto.timingSafeEqual(actual, expected);
 }
 
-function initDatabase(dbPath = path.join(__dirname, "data", "yali.db")) {
+function initDatabase(dbPath = process.env.DB_PATH || path.join(__dirname, "data", "yali.db")) {
   if (dbPath !== ":memory:") {
     fs.mkdirSync(path.dirname(dbPath), { recursive: true });
   }
@@ -70,7 +70,7 @@ function initDatabase(dbPath = path.join(__dirname, "data", "yali.db")) {
       discount INTEGER NOT NULL DEFAULT 0,
       shipping_fee INTEGER NOT NULL DEFAULT 0,
       total INTEGER NOT NULL,
-      payment_method TEXT NOT NULL CHECK(payment_method IN ('COD', 'WHATSAPP_UPI', 'RAZORPAY')),
+      payment_method TEXT NOT NULL CHECK(payment_method IN ('WHATSAPP', 'COD', 'WHATSAPP_UPI', 'RAZORPAY')),
       payment_status TEXT NOT NULL DEFAULT 'AWAITING_CONFIRMATION',
       razorpay_order_id TEXT DEFAULT '',
       razorpay_payment_id TEXT DEFAULT '',
@@ -125,7 +125,7 @@ function ensureOrdersIdempotencyColumn(db) {
 
 function migrateOrdersPaymentMethods(db) {
   const row = db.prepare("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'orders'").get();
-  if (!row || !row.sql || row.sql.includes("WHATSAPP_UPI")) return;
+  if (!row || !row.sql || row.sql.includes("'WHATSAPP'")) return;
 
   db.exec("PRAGMA foreign_keys = OFF; BEGIN IMMEDIATE;");
   try {
@@ -143,7 +143,7 @@ function migrateOrdersPaymentMethods(db) {
         discount INTEGER NOT NULL DEFAULT 0,
         shipping_fee INTEGER NOT NULL DEFAULT 0,
         total INTEGER NOT NULL,
-        payment_method TEXT NOT NULL CHECK(payment_method IN ('COD', 'WHATSAPP_UPI', 'RAZORPAY')),
+        payment_method TEXT NOT NULL CHECK(payment_method IN ('WHATSAPP', 'COD', 'WHATSAPP_UPI', 'RAZORPAY')),
         payment_status TEXT NOT NULL DEFAULT 'AWAITING_CONFIRMATION',
         razorpay_order_id TEXT DEFAULT '',
         razorpay_payment_id TEXT DEFAULT '',

@@ -9,7 +9,7 @@ if (typeof process.loadEnvFile === "function" && fs.existsSync(path.join(__dirna
 }
 
 const VALID_ORDER_STATUSES = ["PLACED", "CONFIRMED", "PACKED", "SHIPPED", "DELIVERED", "CANCELLED"];
-const VALID_PAYMENT_STATUSES = ["AWAITING_CONFIRMATION", "AWAITING_PAYMENT", "COD_PENDING", "PENDING", "PAID", "FAILED", "REFUNDED"];
+const VALID_PAYMENT_STATUSES = ["AWAITING_CONFIRMATION", "PAID", "FAILED", "REFUNDED", "AWAITING_PAYMENT", "COD_PENDING", "PENDING"];
 const COOKIE_NAME = "yali_admin_session";
 
 function parseCookies(header) {
@@ -128,8 +128,13 @@ function createApp(options = {}) {
 
   const app = express();
   app.locals.db = db;
+  app.set("trust proxy", 1);
 
   app.use(express.json({ limit: "1mb" }));
+
+  app.get("/healthz", (req, res) => {
+    res.json({ ok: true, uptime: Math.round(process.uptime()) });
+  });
 
   // Serve only safe public storefront, admin, and asset files (never expose data/, .env, or server code)
   app.use("/assets", express.static(path.join(__dirname, "assets")));
@@ -190,7 +195,7 @@ function createApp(options = {}) {
     const email = String(body.email || "").trim();
     const address = String(body.address || "").trim();
     const pincode = String(body.pincode || "").trim();
-    const paymentMethod = String(body.payment_method || "COD").toUpperCase();
+    const paymentMethod = String(body.payment_method || "WHATSAPP").toUpperCase();
     const idempotencyKey = body.idempotency_key ? String(body.idempotency_key).trim().slice(0, 120) : null;
     const rawItems = Array.isArray(body.items) ? body.items : [];
 
@@ -205,8 +210,8 @@ function createApp(options = {}) {
     if (!/^\d{10}$/.test(phone)) return res.status(400).json({ error: "Valid 10-digit mobile number is required." });
     if (!address) return res.status(400).json({ error: "Delivery address is required." });
     if (!/^\d{6}$/.test(pincode)) return res.status(400).json({ error: "Valid 6-digit PIN code is required." });
-    if (!["COD", "WHATSAPP_UPI"].includes(paymentMethod)) {
-      return res.status(400).json({ error: "Online payment gateway is not active. Choose Cash on Delivery or UPI via WhatsApp." });
+    if (paymentMethod !== "WHATSAPP") {
+      return res.status(400).json({ error: "Orders are processed via WhatsApp confirmation only. COD and online payment options are disabled." });
     }
     if (rawItems.length === 0) return res.status(400).json({ error: "Cart cannot be empty." });
 
@@ -295,7 +300,7 @@ function createApp(options = {}) {
     }
 
     const orderRef = generateOrderRef();
-    const initialPaymentStatus = paymentMethod === "COD" ? "AWAITING_CONFIRMATION" : "AWAITING_PAYMENT";
+    const initialPaymentStatus = "AWAITING_CONFIRMATION";
 
     try {
       db.exec("BEGIN IMMEDIATE");
@@ -325,12 +330,10 @@ function createApp(options = {}) {
       const result = insertOrder.run(
         orderRef, customerName, phone, email, address, pincode,
         JSON.stringify(lineItems), regularSubtotal, totalDiscount, shippingFee, total,
-        paymentMethod, initialPaymentStatus, idempotencyKey
+        "WHATSAPP", initialPaymentStatus, idempotencyKey
       );
       const orderId = Number(result.lastInsertRowid);
-      const eventNote = paymentMethod === "COD"
-        ? "Order request saved (Cash on Delivery); awaiting WhatsApp confirmation."
-        : "Order request saved; awaiting WhatsApp confirmation & UPI payment arrangement.";
+      const eventNote = "Order request saved; awaiting WhatsApp confirmation.";
       db.prepare("INSERT INTO order_events (order_id, status, note) VALUES (?, 'PLACED', ?)").run(orderId, eventNote);
       db.exec("COMMIT");
 
@@ -404,12 +407,14 @@ function createApp(options = {}) {
       return res.status(401).json({ error: "Invalid username or password." });
     }
     const token = signSession({ sub: user.username, exp: Date.now() + 12 * 3600 * 1000 }, sessionSecret);
-    res.setHeader("Set-Cookie", `${COOKIE_NAME}=${encodeURIComponent(token)}; HttpOnly; Path=/; SameSite=Lax; Max-Age=${12 * 3600}`);
+    const secureFlag = req.secure ? "; Secure" : "";
+    res.setHeader("Set-Cookie", `${COOKIE_NAME}=${encodeURIComponent(token)}; HttpOnly; Path=/; SameSite=Lax; Max-Age=${12 * 3600}${secureFlag}`);
     res.json({ username: user.username });
   });
 
   app.post("/api/admin/logout", (req, res) => {
-    res.setHeader("Set-Cookie", `${COOKIE_NAME}=; HttpOnly; Path=/; SameSite=Lax; Max-Age=0`);
+    const secureFlag = req.secure ? "; Secure" : "";
+    res.setHeader("Set-Cookie", `${COOKIE_NAME}=; HttpOnly; Path=/; SameSite=Lax; Max-Age=0${secureFlag}`);
     res.json({ ok: true });
   });
 
@@ -588,9 +593,9 @@ function createApp(options = {}) {
 if (require.main === module) {
   const port = Number(process.env.PORT || 8080);
   const app = createApp();
-  app.listen(port, () => {
-    console.log(`YALI Physical Comic Store server listening on http://localhost:${port}`);
-    console.log(`Seller Admin Dashboard: http://localhost:${port}/admin`);
+  app.listen(port, "0.0.0.0", () => {
+    console.log(`YALI Physical Comic Store server listening on http://0.0.0.0:${port}`);
+    console.log(`Seller Admin Dashboard: /admin`);
   });
 }
 

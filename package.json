@@ -3,6 +3,9 @@
   "version": "2.0.0",
   "description": "YALI Comics Series (யாளியின் தொகுப்பு) physical comic storefront, order tracking, Razorpay checkout, and seller admin dashboard.",
   "main": "server.js",
+  "engines": {
+    "node": ">=22.13.0"
+  },
   "scripts": {
     "start": "node server.js",
     "test": "node --test tests/api.test.js tests/e2e.test.js"

@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: yali-tamil-comic-store
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /healthz
+    envVars:
+      - key: ADMIN_USERNAME
+        value: admin
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: STANDARD_SHIPPING_FEE
+        value: "40"
+      - key: FREE_SHIPPING_THRESHOLD
+        value: "449"

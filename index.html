@@ -43,7 +43,7 @@
         <a class="btn gold" href="#books" data-i18n="heroCtaPrimary">Explore the books ↗</a>
         <a class="under" href="#about" data-i18n="heroCtaSecondary">Discover the legend →</a>
       </div>
-      <div class="hero-foot" data-i18n="heroFoot">TAMIL FANTASY · PRINTED MONO EDITIONS · WHATSAPP &amp; COD ORDERING</div>
+      <div class="hero-foot" data-i18n="heroFoot">TAMIL FANTASY · PRINTED MONO EDITIONS · WHATSAPP ORDERING</div>
     </div>
 
     <div class="hero-visual">
@@ -274,7 +274,7 @@
   <div class="modal-card">
     <button class="modal-x" id="checkout-close" aria-label="Close checkout">×</button>
     <div class="kicker" data-i18n="checkoutKicker">PHYSICAL DELIVERY</div>
-    <h2 data-i18n="checkoutTitle">Delivery &amp; Payment</h2>
+    <h2 data-i18n="checkoutTitle">Delivery Details</h2>
     <div class="checkout-summary" id="checkout-summary"></div>
     <form id="checkout-form">
       <label><span data-i18n="chkName">Full name</span><input name="customer" required></label>
@@ -282,12 +282,6 @@
       <label><span data-i18n="chkEmail">Email (optional)</span><input name="email" type="email"></label>
       <label><span data-i18n="chkAddr">Full delivery address</span><textarea name="address" rows="3" required></textarea></label>
       <label><span data-i18n="chkPin">PIN code</span><input name="pincode" inputmode="numeric" pattern="[0-9]{6}" placeholder="6-digit PIN" required></label>
-      <label><span data-i18n="chkPay">Payment preference</span>
-        <select name="payment">
-          <option value="COD">Cash on Delivery (confirm availability on WhatsApp)</option>
-          <option value="WHATSAPP_UPI">UPI / Online Transfer (arrange via WhatsApp)</option>
-        </select>
-      </label>
       <div class="form-error" id="checkout-error" hidden></div>
       <button class="btn gold full" id="checkout-submit" data-i18n="chkSubmit">Submit Order Request</button>
       <small data-i18n="chkNote">Generates an order reference and shows your summary before opening WhatsApp for confirmation.</small>
@@ -302,7 +296,7 @@
     <div class="success-icon">✓</div>
     <h2 id="success-heading">Order Request Saved</h2>
     <p class="order-ref-badge" id="order-ref-badge"></p>
-    <p class="awaiting-pill" id="order-status-note">Awaiting WhatsApp confirmation &amp; payment arrangement</p>
+    <p class="awaiting-pill" id="order-status-note">Awaiting WhatsApp confirmation</p>
     <div class="receipt-box" id="receipt-box"></div>
     <div class="success-actions">
       <a class="btn wa full" id="order-wa" href="#" target="_blank" rel="noopener">Send order on WhatsApp ↗</a>

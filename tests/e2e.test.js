@@ -16,7 +16,7 @@ function findBrowserPath() {
   return null;
 }
 
-async function runCheckoutJourney({ viewport, name, phone, address, pincode, paymentValue, blockPopup }) {
+async function runCheckoutJourney({ viewport, name, phone, address, pincode, blockPopup }) {
   const executablePath = findBrowserPath();
   assert.ok(executablePath, "Chrome or Edge executable must exist for E2E test");
 
@@ -70,11 +70,14 @@ async function runCheckoutJourney({ viewport, name, phone, address, pincode, pay
     assert.match(summaryText, /₹40/);
     assert.match(summaryText, /₹338/);
 
+    // Verify COD and UPI payment preference options are removed
+    const paymentSelectCount = await page.locator('#checkout-form select[name="payment"]').count();
+    assert.equal(paymentSelectCount, 0, "Payment preference selector should not exist");
+
     await page.fill('#checkout-form input[name="customer"]', name);
     await page.fill('#checkout-form input[name="phone"]', phone);
     await page.fill('#checkout-form textarea[name="address"]', address);
     await page.fill('#checkout-form input[name="pincode"]', pincode);
-    await page.selectOption('#checkout-form select[name="payment"]', paymentValue);
 
     // 6. Submit order request (simulate rapid double-click to verify duplicate-submission guard)
     const submitBtn = page.locator("#checkout-submit");
@@ -128,9 +131,10 @@ async function runCheckoutJourney({ viewport, name, phone, address, pincode, pay
       assert.notEqual(isHidden, null);
     }
 
-    // Order MUST NOT be marked PAID just because WhatsApp opened
-    const dbOrder = app.locals.db.prepare("SELECT payment_status, order_status FROM orders WHERE order_ref = ?").get(orderRef);
-    assert.notEqual(dbOrder.payment_status, "PAID");
+    // Order MUST remain AWAITING_CONFIRMATION and NOT marked PAID just because WhatsApp opened
+    const dbOrder = app.locals.db.prepare("SELECT payment_method, payment_status, order_status FROM orders WHERE order_ref = ?").get(orderRef);
+    assert.equal(dbOrder.payment_method, "WHATSAPP");
+    assert.equal(dbOrder.payment_status, "AWAITING_CONFIRMATION");
     assert.equal(dbOrder.order_status, "PLACED");
 
     // Verify customer order tracking works immediately (open hamburger menu on mobile)
@@ -162,7 +166,6 @@ test("E2E WhatsApp ordering flow on Desktop (1280x800)", async () => {
     phone: "9876543210",
     address: "24 West Masi Street, Madurai",
     pincode: "625001",
-    paymentValue: "WHATSAPP_UPI",
     blockPopup: false
   });
 });
@@ -174,7 +177,6 @@ test("E2E WhatsApp ordering flow & fallback on Mobile (390x844)", async () => {
     phone: "9123456780",
     address: "8 Gandhi Road, Thanjavur",
     pincode: "613001",
-    paymentValue: "COD",
     blockPopup: true
   });
 });

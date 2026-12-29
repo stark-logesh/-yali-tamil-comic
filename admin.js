@@ -90,7 +90,10 @@ function renderOrders() {
   $("#orders-list").innerHTML = filtered.map(o => {
     const itemsStr = (o.items || []).map(it => `${escapeHtml(it.title_ta)} × ${it.qty}`).join(", ");
     const orderStatuses = ["PLACED", "CONFIRMED", "PACKED", "SHIPPED", "DELIVERED", "CANCELLED"];
-    const payStatuses = ["AWAITING_CONFIRMATION", "AWAITING_PAYMENT", "COD_PENDING", "PENDING", "PAID", "FAILED", "REFUNDED"];
+    const basePayStatuses = ["AWAITING_CONFIRMATION", "PAID", "FAILED", "REFUNDED"];
+    const payStatuses = basePayStatuses.includes(o.payment_status)
+      ? basePayStatuses
+      : [o.payment_status, ...basePayStatuses];
     return `
       <div class="order-card" data-order-id="${o.id}">
         <div class="order-head">
