@@ -188,3 +188,105 @@ test("E2E WhatsApp ordering flow & fallback on Mobile (390x844)", async () => {
     blockPopup: true
   });
 });
+
+test("E2E Admin Book Image Management: preview before save, upload cover & samples, reorder, and reflect on storefront", async () => {
+  const executablePath = findBrowserPath();
+  assert.ok(executablePath, "Chrome or Edge executable must exist for E2E test");
+
+  let uploadCount = 0;
+  const mockCloudinary = {
+    async uploadBuffer(buf, { folder }) {
+      uploadCount += 1;
+      const pid = `${folder}/e2e_${uploadCount}`;
+      // Return a tiny valid PNG data URI or Cloudinary-shaped URL? Use a real image served or res.cloudinary.com URL
+      return {
+        url: `https://res.cloudinary.com/yali-test/image/upload/v1/${pid}.png`,
+        public_id: pid
+      };
+    },
+    async destroyImage() {
+      return true;
+    }
+  };
+
+  const app = createApp({ dbPath: ":memory:", mockCloudinary });
+  const server = await new Promise(resolve => {
+    const s = app.listen(0, "127.0.0.1", () => resolve(s));
+  });
+  const base = `http://127.0.0.1:${server.address().port}`;
+  const browser = await chromium.launch({ executablePath, headless: true });
+
+  try {
+    const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    const page = await context.newPage();
+    page.on("dialog", d => d.accept());
+
+    await page.goto(`${base}/admin`, { waitUntil: "networkidle" });
+    await page.fill('#login-form input[name="username"]', process.env.ADMIN_USERNAME || "admin");
+    await page.fill('#login-form input[name="password"]', process.env.ADMIN_PASSWORD || "yali-admin-2026");
+    await page.click('#login-form button[type="submit"], #login-form button');
+
+    await page.waitForSelector("#dashboard-view:not([hidden])");
+    await page.click('.tab[data-tab="books"]');
+    await page.waitForSelector('.book-row[data-book-id="divine-doctor"]');
+
+    // Create a valid 1x1 PNG buffer
+    const png1x1 = Buffer.from(
+      "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=",
+      "base64"
+    );
+
+    const bookRow = page.locator('.book-row[data-book-id="divine-doctor"]');
+
+    // 1. Select cover image and verify Preview Before Saving appears
+    await bookRow.locator(".cover-file-input").setInputFiles({
+      name: "new-cover.png",
+      mimeType: "image/png",
+      buffer: png1x1
+    });
+    await bookRow.locator(".cover-pending:not([hidden])").waitFor();
+    const coverPreviewSrc = await bookRow.locator(".cover-pending img").getAttribute("src");
+    assert.ok(coverPreviewSrc.startsWith("blob:"), "Cover preview must show before saving");
+
+    await bookRow.locator(".cover-upload-btn").click();
+    await page.waitForFunction(() => {
+      const el = document.querySelector('.book-row[data-book-id="divine-doctor"] .book-cover-thumb');
+      return el && el.getAttribute("src")?.includes("res.cloudinary.com");
+    });
+
+    // 2. Select 2 sample images and verify Multi-Preview Before Saving appears
+    await bookRow.locator(".samples-file-input").setInputFiles([
+      { name: "page-a.png", mimeType: "image/png", buffer: png1x1 },
+      { name: "page-b.png", mimeType: "image/png", buffer: png1x1 }
+    ]);
+    await bookRow.locator(".samples-pending:not([hidden])").waitFor();
+    assert.equal(await bookRow.locator(".samples-pending .pending-item").count(), 2);
+
+    await bookRow.locator(".samples-upload-btn").click();
+    await page.waitForFunction(() => {
+      return document.querySelectorAll('.book-row[data-book-id="divine-doctor"] .sample-card').length === 3;
+    });
+
+    // 3. Reorder sample page #2 up to #1
+    const secondImgBefore = await bookRow.locator('.sample-card[data-sample-idx="1"] img').getAttribute("src");
+    await bookRow.locator('.sample-card[data-sample-idx="1"] .sample-up').click();
+    await page.waitForFunction(expected => {
+      const first = document.querySelector('.book-row[data-book-id="divine-doctor"] .sample-card[data-sample-idx="0"] img');
+      return first && first.getAttribute("src") === expected;
+    }, secondImgBefore);
+
+    // 4. Verify updated Cloudinary cover & reordered sample pages appear on public storefront
+    await page.goto(base, { waitUntil: "networkidle" });
+    await page.waitForSelector('.book-card');
+    const storeCover = await page.locator('[data-detail="divine-doctor"] img').getAttribute("src");
+    assert.ok(storeCover.includes("res.cloudinary.com"), "Storefront must show updated Cloudinary cover");
+
+    await page.click('[data-preview="divine-doctor"]');
+    await page.waitForSelector("#preview-modal.show");
+    assert.equal((await page.textContent("#preview-counter")).trim(), "1 / 3");
+    assert.equal(await page.getAttribute("#preview-img", "src"), secondImgBefore);
+  } finally {
+    await browser.close();
+    server.close();
+  }
+});

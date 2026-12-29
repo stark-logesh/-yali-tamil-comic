@@ -17,3 +17,9 @@ services:
         value: "40"
       - key: FREE_SHIPPING_THRESHOLD
         value: "449"
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false

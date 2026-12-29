@@ -320,7 +320,7 @@ function renderBundleBanner() {
   container.innerHTML = `
     <div class="bundle-card">
       <div class="bundle-thumbs">
-        ${bundleBooks.map(b => `<img src="${b.cover_url}" alt="${b.title_ta}">`).join("")}
+        ${bundleBooks.map(b => `<img src="${b.cover_url || "assets/yali-logo.png"}" alt="${b.title_ta}">`).join("")}
       </div>
       <div class="bundle-info">
         <span class="bundle-badge">${trilogy.badge}</span>
@@ -373,7 +373,7 @@ function renderBooks() {
     return `
       <article class="book-card">
         <div class="book-cover" data-detail="${p.id}">
-          <img src="${p.cover_url}" alt="${p.title_ta} (${p.title_en}) cover">
+          <img src="${p.cover_url || "assets/yali-logo.png"}" alt="${p.title_ta} (${p.title_en}) cover">
           <span class="book-tag">${p.tag}</span>
           ${stockBadge}
         </div>
@@ -463,7 +463,7 @@ function computeCartTotals() {
         qty,
         title: p.title_ta,
         sub: `${money(p.price)} · ${p.format} · ${p.language}`,
-        thumb: p.cover_url
+        thumb: p.cover_url || "assets/yali-logo.png"
       });
     }
   }
@@ -577,7 +577,7 @@ function renderGallery() {
 function openDetails(id) {
   const p = books.find(x => x.id === id);
   if (!p) return;
-  $("#detail-cover").src = p.cover_url;
+  $("#detail-cover").src = p.cover_url || "assets/yali-logo.png";
   $("#detail-cover").alt = `${p.title_ta} cover`;
   $("#detail-tag").textContent = p.tag;
   $("#detail-title").textContent = p.title_ta;

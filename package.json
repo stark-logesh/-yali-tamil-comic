@@ -1,7 +1,7 @@
 {
   "name": "yali-physical-comic-store",
   "version": "2.0.0",
-  "description": "YALI Comics Series (யாளியின் தொகுப்பு) physical comic storefront, order tracking, Razorpay checkout, and seller admin dashboard.",
+  "description": "YALI Comics Series (யாளியின் தொகுப்பு) physical comic storefront, WhatsApp ordering, Cloudinary book image uploads, and seller admin dashboard.",
   "main": "server.js",
   "engines": {
     "node": ">=22.13.0"
@@ -11,7 +11,9 @@
     "test": "node --test tests/api.test.js tests/e2e.test.js"
   },
   "dependencies": {
-    "express": "^5.1.0"
+    "cloudinary": "^2.12.1",
+    "express": "^5.1.0",
+    "multer": "^2.5.0"
   },
   "devDependencies": {
     "playwright-core": "^1.66.1"

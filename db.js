@@ -45,6 +45,7 @@ function initDatabase(dbPath = process.env.DB_PATH || path.join(__dirname, "data
       language TEXT NOT NULL DEFAULT 'Tamil',
       isbn TEXT NOT NULL DEFAULT 'To be announced',
       cover_url TEXT NOT NULL,
+      cover_public_id TEXT NOT NULL DEFAULT '',
       description_en TEXT NOT NULL DEFAULT '',
       description_ta TEXT NOT NULL DEFAULT '',
       sample_pages_json TEXT NOT NULL DEFAULT '[]',
@@ -136,6 +137,7 @@ function ensureColumns(db) {
   if (!bookCols.includes("offer_badge")) db.exec("ALTER TABLE books ADD COLUMN offer_badge TEXT NOT NULL DEFAULT ''");
   if (!bookCols.includes("pages")) db.exec("ALTER TABLE books ADD COLUMN pages INTEGER NOT NULL DEFAULT 0");
   if (!bookCols.includes("coming_soon")) db.exec("ALTER TABLE books ADD COLUMN coming_soon INTEGER NOT NULL DEFAULT 0");
+  if (!bookCols.includes("cover_public_id")) db.exec("ALTER TABLE books ADD COLUMN cover_public_id TEXT NOT NULL DEFAULT ''");
 }
 
 function migrateOrdersPaymentMethods(db) {

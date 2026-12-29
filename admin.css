@@ -55,12 +55,48 @@ input,select,textarea{width:100%;padding:10px 12px;border:1px solid #cdb58f;back
 .order-controls{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-content:start}
 .order-controls .full-span{grid-column:span 2}
 
-.book-row{background:#fbf4e6;border:1px solid #cfb184;padding:16px;display:grid;grid-template-columns:72px 1fr;gap:18px;align-items:start}
-.book-row img{width:72px;aspect-ratio:2/3;object-fit:cover;border:1px solid #b58a56}
-.book-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;align-items:end}
+.book-row{background:#fbf4e6;border:1px solid #cfb184;padding:18px;display:grid;gap:16px}
+.book-top{display:grid;grid-template-columns:76px 1fr;gap:18px;align-items:start}
+.book-cover-thumb{width:76px;aspect-ratio:2/3;object-fit:cover;border:1px solid #b58a56;background:#e9dcc5;display:grid;place-items:center;font-size:11px;color:#7a6049;text-align:center}
+.book-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;align-items:end}
 .book-title{font:700 18px "Noto Serif Tamil",Cinzel;margin:0 0 8px}
 .chk-inline{display:flex!important;align-items:center;gap:8px;padding:9px 0}
 .chk-inline input{width:auto}
+
+.cloud-banner{padding:12px 14px;margin-bottom:16px;font-size:12px;border:1px solid #d4a657;background:#fff7e3;color:#5c3d0c}
+.cloud-banner.ok{border-color:#8fc1a3;background:#eaf6ef;color:#155834}
+
+.img-mgmt{border-top:1px dashed #d3b88e;padding-top:14px;display:grid;gap:16px}
+.img-mgmt-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.img-mgmt-head h4{margin:0;font:700 13px Cinzel;letter-spacing:1px;color:#6e3020}
+.img-mgmt-grid{display:grid;grid-template-columns:1fr 1.6fr;gap:18px;align-items:start}
+.img-box{background:#f5ead7;border:1px solid #d6bc91;padding:14px;display:grid;gap:10px}
+.img-box h5{margin:0;font-size:12px;font-weight:700;color:#4a2b1c}
+.img-hint{font-size:11px;color:#785d44;margin:0}
+.img-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn.sm{padding:7px 11px;font-size:10px}
+
+.pending-preview{display:grid;gap:8px;background:#fffaf0;border:1px solid #c9a774;padding:10px}
+.pending-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px}
+.pending-item{display:grid;gap:4px;font-size:10px;color:#5c422c}
+.pending-item img{width:100%;aspect-ratio:2/3;object-fit:cover;border:1px solid #c5a470;display:block}
+
+.upload-progress{display:grid;gap:5px;font-size:11px;font-weight:600;color:#5a3714}
+.upload-track{height:8px;background:#dfd0b4;overflow:hidden}
+.upload-track span{display:block;height:100%;width:0;background:#1f7a4c;transition:width .15s}
+
+.sample-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.sample-card{background:#fffaf0;border:1px solid #cfb184;padding:8px;display:grid;gap:6px;align-content:start}
+.sample-card img{width:100%;aspect-ratio:3/4;object-fit:cover;border:1px solid #d7be95;display:block}
+.sample-card-meta{display:flex;justify-content:space-between;align-items:center;font-size:10px;font-weight:700;color:#6c4932}
+.sample-card-btns{display:flex;gap:4px;flex-wrap:wrap}
+.sample-card-btns .btn{padding:5px 8px;font-size:10px}
+.sample-replace-box{display:grid;gap:6px;border-top:1px dashed #d6bc91;padding-top:6px}
+.sample-replace-box img{width:70px;aspect-ratio:3/4;object-fit:cover}
+
+@media(max-width:820px){
+  .img-mgmt-grid{grid-template-columns:1fr}
+}
 
 .new-book-card{background:#fbf4e6;border:1px solid #cfb184;padding:20px;margin-top:24px;display:grid;gap:12px}
 .new-book-card h3{margin:0;font:700 18px Cinzel}

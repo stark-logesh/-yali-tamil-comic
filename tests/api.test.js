@@ -351,3 +351,219 @@ test("Non-destructive SQLite migration preserves existing orders while allowing 
   `).run();
   assert.equal(migrated.prepare("SELECT COUNT(*) c FROM orders").get().c, 2);
 });
+
+function makePngBuffer(size = 32) {
+  const buf = Buffer.alloc(Math.max(16, size), 0);
+  Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]).copy(buf, 0);
+  return buf;
+}
+
+function makeJpegBuffer(size = 32) {
+  const buf = Buffer.alloc(Math.max(16, size), 0);
+  Buffer.from([0xff, 0xd8, 0xff, 0xe0]).copy(buf, 0);
+  return buf;
+}
+
+test("Cloudinary upload auth, validation (format & 5 MB limit), and unconfigured 503", async t => {
+  const { server, base } = await startTestServer({
+    cloudinaryCloudName: "",
+    cloudinaryApiKey: "",
+    cloudinaryApiSecret: ""
+  });
+  t.after(() => server.close());
+
+  // 1. Unauthenticated requests must be rejected with 401
+  const fdUnauth = new FormData();
+  fdUnauth.append("cover", new Blob([makePngBuffer()], { type: "image/png" }), "cover.png");
+  assert.equal((await fetch(`${base}/api/admin/books/yali-01/cover`, { method: "POST", body: fdUnauth })).status, 401);
+  assert.equal((await fetch(`${base}/api/admin/books/yali-01/cover`, { method: "DELETE" })).status, 401);
+  assert.equal((await fetch(`${base}/api/admin/books/yali-01/samples`, { method: "POST", body: fdUnauth })).status, 401);
+  assert.equal((await fetch(`${base}/api/admin/books/yali-01/samples/reorder`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ order: [0, 1, 2] }) })).status, 401);
+  assert.equal((await fetch(`${base}/api/admin/books/yali-01/samples/0`, { method: "DELETE" })).status, 401);
+
+  // Login as admin
+  const loginRes = await fetch(`${base}/api/admin/login`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      username: process.env.ADMIN_USERNAME || "admin",
+      password: process.env.ADMIN_PASSWORD || "yali-admin-2026"
+    })
+  });
+  const cookie = loginRes.headers.get("set-cookie").split(";")[0];
+
+  // 2. Reject unsupported file extension / MIME
+  const badExt = new FormData();
+  badExt.append("cover", new Blob([Buffer.from("hello")], { type: "text/plain" }), "note.txt");
+  const badExtRes = await fetch(`${base}/api/admin/books/yali-01/cover`, {
+    method: "POST",
+    headers: { Cookie: cookie },
+    body: badExt
+  });
+  assert.equal(badExtRes.status, 400);
+
+  // 3. Reject spoofed .jpg with non-image bytes (magic-byte check)
+  const spoofed = new FormData();
+  spoofed.append("cover", new Blob([Buffer.from("not-really-a-jpeg-image")], { type: "image/jpeg" }), "fake.jpg");
+  const spoofedRes = await fetch(`${base}/api/admin/books/yali-01/cover`, {
+    method: "POST",
+    headers: { Cookie: cookie },
+    body: spoofed
+  });
+  assert.equal(spoofedRes.status, 400);
+
+  // 4. Reject image > 5 MB
+  const tooBig = new FormData();
+  tooBig.append("cover", new Blob([makePngBuffer(5 * 1024 * 1024 + 1024)], { type: "image/png" }), "huge.png");
+  const bigRes = await fetch(`${base}/api/admin/books/yali-01/cover`, {
+    method: "POST",
+    headers: { Cookie: cookie },
+    body: tooBig
+  });
+  assert.equal(bigRes.status, 400);
+  const bigData = await bigRes.json();
+  assert.match(bigData.error, /5 MB/i);
+
+  // 5. Missing Cloudinary env vars returns 503 with clear error
+  const validFd = new FormData();
+  validFd.append("cover", new Blob([makePngBuffer()], { type: "image/png" }), "cover.png");
+  const noCfgRes = await fetch(`${base}/api/admin/books/yali-01/cover`, {
+    method: "POST",
+    headers: { Cookie: cookie },
+    body: validFd
+  });
+  assert.equal(noCfgRes.status, 503);
+  assert.match((await noCfgRes.json()).error, /CLOUDINARY_CLOUD_NAME/);
+});
+
+test("Cloudinary cover upload/replace/delete and sample upload/replace/reorder/delete", async t => {
+  let uploadCounter = 0;
+  const destroyedIds = [];
+  const mockCloudinary = {
+    async uploadBuffer(buffer, { folder }) {
+      uploadCounter += 1;
+      const pid = `${folder}/img_${uploadCounter}`;
+      return {
+        url: `https://res.cloudinary.com/demo/image/upload/v1/${pid}.png`,
+        public_id: pid
+      };
+    },
+    async destroyImage(publicId) {
+      destroyedIds.push(publicId);
+      return true;
+    }
+  };
+
+  const { server, base } = await startTestServer({ mockCloudinary });
+  t.after(() => server.close());
+
+  const loginRes = await fetch(`${base}/api/admin/login`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      username: process.env.ADMIN_USERNAME || "admin",
+      password: process.env.ADMIN_PASSWORD || "yali-admin-2026"
+    })
+  });
+  const cookie = loginRes.headers.get("set-cookie").split(";")[0];
+
+  // 1. Upload cover -> saves Cloudinary URL in SQLite and shows in /api/catalog
+  const fd1 = new FormData();
+  fd1.append("cover", new Blob([makePngBuffer()], { type: "image/png" }), "cover1.png");
+  const up1 = await fetch(`${base}/api/admin/books/yali-01/cover`, {
+    method: "POST",
+    headers: { Cookie: cookie },
+    body: fd1
+  });
+  assert.equal(up1.status, 200);
+  const b1 = (await up1.json()).book;
+  assert.match(b1.cover_url, /^https:\/\/res\.cloudinary\.com\//);
+  const firstCoverPid = b1.cover_public_id;
+  assert.ok(firstCoverPid);
+
+  // 2. Replace cover -> destroys first Cloudinary public_id and updates URL
+  const fd2 = new FormData();
+  fd2.append("cover", new Blob([makeJpegBuffer()], { type: "image/jpeg" }), "cover2.jpg");
+  const up2 = await fetch(`${base}/api/admin/books/yali-01/cover`, {
+    method: "POST",
+    headers: { Cookie: cookie },
+    body: fd2
+  });
+  assert.equal(up2.status, 200);
+  const b2 = (await up2.json()).book;
+  assert.notEqual(b2.cover_url, b1.cover_url);
+  assert.ok(destroyedIds.includes(firstCoverPid));
+
+  // Verify storefront /api/catalog immediately returns new cover URL
+  const cat1 = await (await fetch(`${base}/api/catalog`)).json();
+  assert.equal(cat1.books.find(x => x.id === "yali-01").cover_url, b2.cover_url);
+
+  // 3. Delete cover -> destroys current Cloudinary public_id and clears cover_url
+  const delCov = await fetch(`${base}/api/admin/books/yali-01/cover`, {
+    method: "DELETE",
+    headers: { Cookie: cookie }
+  });
+  assert.equal(delCov.status, 200);
+  const bDel = (await delCov.json()).book;
+  assert.equal(bDel.cover_url, "");
+  assert.ok(destroyedIds.includes(b2.cover_public_id));
+
+  // 4. Upload multiple sample pages while preserving existing 3 seeded sample pages
+  const initialSamplesCount = bDel.sample_pages.length;
+  assert.equal(initialSamplesCount, 3);
+  const multiFd = new FormData();
+  multiFd.append("samples", new Blob([makePngBuffer()], { type: "image/png" }), "s1.png");
+  multiFd.append("samples", new Blob([makeJpegBuffer()], { type: "image/jpeg" }), "s2.jpg");
+  const multiRes = await fetch(`${base}/api/admin/books/yali-01/samples`, {
+    method: "POST",
+    headers: { Cookie: cookie },
+    body: multiFd
+  });
+  assert.equal(multiRes.status, 201);
+  const afterMulti = (await multiRes.json()).book;
+  assert.equal(afterMulti.sample_pages.length, initialSamplesCount + 2);
+  assert.match(afterMulti.sample_pages[3].img, /^https:\/\/res\.cloudinary\.com\//);
+  assert.match(afterMulti.sample_pages[4].img, /^https:\/\/res\.cloudinary\.com\//);
+
+  // 5. Replace sample page #3 (first newly uploaded sample)
+  const oldSamplePid = afterMulti.sample_pages[3].public_id;
+  const repFd = new FormData();
+  repFd.append("sample", new Blob([makePngBuffer()], { type: "image/png" }), "replaced.png");
+  const repRes = await fetch(`${base}/api/admin/books/yali-01/samples/3`, {
+    method: "PUT",
+    headers: { Cookie: cookie },
+    body: repFd
+  });
+  assert.equal(repRes.status, 200);
+  const afterRep = (await repRes.json()).book;
+  assert.ok(destroyedIds.includes(oldSamplePid));
+  assert.notEqual(afterRep.sample_pages[3].img, afterMulti.sample_pages[3].img);
+
+  // 6. Reorder sample pages (move last page to front) & reject invalid permutation
+  const badOrderRes = await fetch(`${base}/api/admin/books/yali-01/samples/reorder`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json", Cookie: cookie },
+    body: JSON.stringify({ order: [0, 0, 1, 2, 3] })
+  });
+  assert.equal(badOrderRes.status, 400);
+
+  const reordRes = await fetch(`${base}/api/admin/books/yali-01/samples/reorder`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json", Cookie: cookie },
+    body: JSON.stringify({ order: [4, 0, 1, 2, 3] })
+  });
+  assert.equal(reordRes.status, 200);
+  const afterReord = (await reordRes.json()).book;
+  assert.equal(afterReord.sample_pages[0].img, afterRep.sample_pages[4].img);
+
+  // 7. Delete moved sample page #0 (was uploaded sample #4)
+  const pidToDel = afterReord.sample_pages[0].public_id;
+  const delSampleRes = await fetch(`${base}/api/admin/books/yali-01/samples/0`, {
+    method: "DELETE",
+    headers: { Cookie: cookie }
+  });
+  assert.equal(delSampleRes.status, 200);
+  const afterDelSample = (await delSampleRes.json()).book;
+  assert.equal(afterDelSample.sample_pages.length, initialSamplesCount + 1);
+  assert.ok(destroyedIds.includes(pidToDel));
+});

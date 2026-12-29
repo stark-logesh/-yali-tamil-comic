@@ -2,7 +2,9 @@ const fs = require("node:fs");
 const path = require("node:path");
 const crypto = require("node:crypto");
 const express = require("express");
+const multer = require("multer");
 const { initDatabase, verifyPassword } = require("./db");
+const { MAX_IMAGE_BYTES, validateImageFile, createCloudinaryService } = require("./cloudinaryUpload");
 
 if (typeof process.loadEnvFile === "function" && fs.existsSync(path.join(__dirname, ".env"))) {
   process.loadEnvFile(path.join(__dirname, ".env"));
@@ -71,6 +73,7 @@ function formatBookRow(row) {
     language: row.language,
     isbn: row.isbn,
     cover_url: row.cover_url,
+    cover_public_id: row.cover_public_id || "",
     description_en: row.description_en,
     description_ta: row.description_ta,
     sample_pages: safeJsonParse(row.sample_pages_json, []),
@@ -126,9 +129,35 @@ function formatPublicOrder(row, items) {
 
 function createApp(options = {}) {
   const db = options.db || initDatabase(options.dbPath);
+  const cloudinaryService = options.cloudinaryService || createCloudinaryService({
+    cloudName: options.cloudinaryCloudName,
+    apiKey: options.cloudinaryApiKey,
+    apiSecret: options.cloudinaryApiSecret,
+    mockClient: options.mockCloudinary
+  });
   const sessionSecret = options.sessionSecret || process.env.SESSION_SECRET || "yali-dev-session-secret-change-me";
   const standardShippingFee = Number(options.standardShippingFee ?? process.env.STANDARD_SHIPPING_FEE ?? 40);
   const freeShippingThreshold = Number(options.freeShippingThreshold ?? process.env.FREE_SHIPPING_THRESHOLD ?? 449);
+
+  const upload = multer({
+    storage: multer.memoryStorage(),
+    limits: { fileSize: MAX_IMAGE_BYTES, files: 12 }
+  });
+
+  function runUpload(middleware) {
+    return (req, res, next) => {
+      middleware(req, res, err => {
+        if (!err) return next();
+        if (err instanceof multer.MulterError) {
+          if (err.code === "LIMIT_FILE_SIZE") {
+            return res.status(400).json({ error: "Image exceeds the 5 MB maximum size limit." });
+          }
+          return res.status(400).json({ error: err.message || "Invalid file upload." });
+        }
+        return res.status(400).json({ error: err.message || "Upload failed." });
+      });
+    };
+  }
 
   const app = express();
   app.locals.db = db;
@@ -448,7 +477,7 @@ function createApp(options = {}) {
       newInquiries: inquiries.filter(i => i.status === "NEW").length
     };
 
-    res.json({ stats, orders, books, inquiries });
+    res.json({ stats, orders, books, inquiries, cloudinaryConfigured: cloudinaryService.isConfigured() });
   });
 
   app.patch("/api/admin/orders/:id", requireAdmin, (req, res) => {
@@ -579,10 +608,192 @@ function createApp(options = {}) {
     res.json({ book: formatBookRow(updated) });
   });
 
-  app.delete("/api/admin/books/:id", requireAdmin, (req, res) => {
+  app.delete("/api/admin/books/:id", requireAdmin, async (req, res) => {
+    const existing = db.prepare("SELECT * FROM books WHERE id = ?").get(req.params.id);
+    if (!existing) return res.status(404).json({ error: "Book not found." });
+
     const info = db.prepare("DELETE FROM books WHERE id = ?").run(req.params.id);
     if (info.changes === 0) return res.status(404).json({ error: "Book not found." });
+
+    if (existing.cover_public_id) {
+      await cloudinaryService.destroyImage(existing.cover_public_id);
+    }
+    for (const s of safeJsonParse(existing.sample_pages_json, [])) {
+      if (s?.public_id) await cloudinaryService.destroyImage(s.public_id);
+    }
     res.json({ deleted: true, id: req.params.id });
+  });
+
+  // ---------------- ADMIN BOOK IMAGE MANAGEMENT (CLOUDINARY) ----------------
+  app.post("/api/admin/books/:id/cover", requireAdmin, runUpload(upload.single("cover")), async (req, res) => {
+    const book = db.prepare("SELECT * FROM books WHERE id = ?").get(req.params.id);
+    if (!book) return res.status(404).json({ error: "Book not found." });
+
+    try {
+      validateImageFile(req.file);
+      if (!cloudinaryService.isConfigured()) {
+        return res.status(503).json({
+          error: "Cloudinary credentials are not configured. Set CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, and CLOUDINARY_API_SECRET."
+        });
+      }
+      const uploaded = await cloudinaryService.uploadBuffer(req.file.buffer, {
+        folder: `yali-comics/covers/${book.id}`
+      });
+      if (book.cover_public_id) {
+        await cloudinaryService.destroyImage(book.cover_public_id);
+      }
+      db.prepare("UPDATE books SET cover_url = ?, cover_public_id = ? WHERE id = ?")
+        .run(uploaded.url, uploaded.public_id, book.id);
+
+      const updated = db.prepare("SELECT * FROM books WHERE id = ?").get(book.id);
+      res.json({ book: formatBookRow(updated) });
+    } catch (err) {
+      res.status(err.status || 400).json({ error: err.message || "Could not upload cover image." });
+    }
+  });
+
+  app.delete("/api/admin/books/:id/cover", requireAdmin, async (req, res) => {
+    const book = db.prepare("SELECT * FROM books WHERE id = ?").get(req.params.id);
+    if (!book) return res.status(404).json({ error: "Book not found." });
+
+    if (book.cover_public_id) {
+      await cloudinaryService.destroyImage(book.cover_public_id);
+    }
+    db.prepare("UPDATE books SET cover_url = '', cover_public_id = '' WHERE id = ?").run(book.id);
+    const updated = db.prepare("SELECT * FROM books WHERE id = ?").get(book.id);
+    res.json({ book: formatBookRow(updated) });
+  });
+
+  app.post("/api/admin/books/:id/samples", requireAdmin, runUpload(upload.array("samples", 12)), async (req, res) => {
+    const book = db.prepare("SELECT * FROM books WHERE id = ?").get(req.params.id);
+    if (!book) return res.status(404).json({ error: "Book not found." });
+
+    const files = Array.isArray(req.files) ? req.files : [];
+    if (files.length === 0) {
+      return res.status(400).json({ error: "Select at least one image to upload." });
+    }
+
+    try {
+      for (const f of files) validateImageFile(f);
+      if (!cloudinaryService.isConfigured()) {
+        return res.status(503).json({
+          error: "Cloudinary credentials are not configured. Set CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, and CLOUDINARY_API_SECRET."
+        });
+      }
+
+      const currentSamples = safeJsonParse(book.sample_pages_json, []);
+      const uploadedSamples = [];
+      for (let i = 0; i < files.length; i++) {
+        const up = await cloudinaryService.uploadBuffer(files[i].buffer, {
+          folder: `yali-comics/samples/${book.id}`
+        });
+        const pageNum = currentSamples.length + i + 1;
+        uploadedSamples.push({
+          img: up.url,
+          public_id: up.public_id,
+          title_en: `Sample Page ${pageNum}`,
+          title_ta: `மாதிரிப் பக்கம் ${pageNum}`,
+          caption_en: `${book.title_en} — interior preview page ${pageNum}.`,
+          caption_ta: `${book.title_ta} — மாதிரிப் பக்கம் ${pageNum}.`
+        });
+      }
+
+      const nextSamples = [...currentSamples, ...uploadedSamples];
+      db.prepare("UPDATE books SET sample_pages_json = ? WHERE id = ?")
+        .run(JSON.stringify(nextSamples), book.id);
+
+      const updated = db.prepare("SELECT * FROM books WHERE id = ?").get(book.id);
+      res.status(201).json({ book: formatBookRow(updated) });
+    } catch (err) {
+      res.status(err.status || 400).json({ error: err.message || "Could not upload sample pages." });
+    }
+  });
+
+  app.patch("/api/admin/books/:id/samples/reorder", requireAdmin, (req, res) => {
+    const book = db.prepare("SELECT * FROM books WHERE id = ?").get(req.params.id);
+    if (!book) return res.status(404).json({ error: "Book not found." });
+
+    const currentSamples = safeJsonParse(book.sample_pages_json, []);
+    const order = req.body?.order;
+    if (!Array.isArray(order) || order.length !== currentSamples.length) {
+      return res.status(400).json({ error: "Invalid sample page order list." });
+    }
+    const seen = new Set();
+    for (const idx of order) {
+      if (!Number.isInteger(idx) || idx < 0 || idx >= currentSamples.length || seen.has(idx)) {
+        return res.status(400).json({ error: "Order must be a valid permutation of existing sample page indices." });
+      }
+      seen.add(idx);
+    }
+
+    const reordered = order.map(idx => currentSamples[idx]);
+    db.prepare("UPDATE books SET sample_pages_json = ? WHERE id = ?")
+      .run(JSON.stringify(reordered), book.id);
+    const updated = db.prepare("SELECT * FROM books WHERE id = ?").get(book.id);
+    res.json({ book: formatBookRow(updated) });
+  });
+
+  app.put("/api/admin/books/:id/samples/:index", requireAdmin, runUpload(upload.single("sample")), async (req, res) => {
+    const book = db.prepare("SELECT * FROM books WHERE id = ?").get(req.params.id);
+    if (!book) return res.status(404).json({ error: "Book not found." });
+
+    const currentSamples = safeJsonParse(book.sample_pages_json, []);
+    const idx = Number(req.params.index);
+    if (!Number.isInteger(idx) || idx < 0 || idx >= currentSamples.length) {
+      return res.status(400).json({ error: "Invalid sample page index." });
+    }
+
+    try {
+      validateImageFile(req.file);
+      if (!cloudinaryService.isConfigured()) {
+        return res.status(503).json({
+          error: "Cloudinary credentials are not configured. Set CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, and CLOUDINARY_API_SECRET."
+        });
+      }
+
+      const uploaded = await cloudinaryService.uploadBuffer(req.file.buffer, {
+        folder: `yali-comics/samples/${book.id}`
+      });
+      const oldSample = currentSamples[idx];
+      if (oldSample?.public_id) {
+        await cloudinaryService.destroyImage(oldSample.public_id);
+      }
+
+      currentSamples[idx] = {
+        ...oldSample,
+        img: uploaded.url,
+        public_id: uploaded.public_id
+      };
+      db.prepare("UPDATE books SET sample_pages_json = ? WHERE id = ?")
+        .run(JSON.stringify(currentSamples), book.id);
+
+      const updated = db.prepare("SELECT * FROM books WHERE id = ?").get(book.id);
+      res.json({ book: formatBookRow(updated) });
+    } catch (err) {
+      res.status(err.status || 400).json({ error: err.message || "Could not replace sample page." });
+    }
+  });
+
+  app.delete("/api/admin/books/:id/samples/:index", requireAdmin, async (req, res) => {
+    const book = db.prepare("SELECT * FROM books WHERE id = ?").get(req.params.id);
+    if (!book) return res.status(404).json({ error: "Book not found." });
+
+    const currentSamples = safeJsonParse(book.sample_pages_json, []);
+    const idx = Number(req.params.index);
+    if (!Number.isInteger(idx) || idx < 0 || idx >= currentSamples.length) {
+      return res.status(400).json({ error: "Invalid sample page index." });
+    }
+
+    const [removed] = currentSamples.splice(idx, 1);
+    if (removed?.public_id) {
+      await cloudinaryService.destroyImage(removed.public_id);
+    }
+
+    db.prepare("UPDATE books SET sample_pages_json = ? WHERE id = ?")
+      .run(JSON.stringify(currentSamples), book.id);
+
+    const updated = db.prepare("SELECT * FROM books WHERE id = ?").get(book.id);
+    res.json({ book: formatBookRow(updated) });
   });
 
   app.patch("/api/admin/inquiries/:id", requireAdmin, (req, res) => {
