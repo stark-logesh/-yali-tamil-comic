@@ -40,20 +40,9 @@ input,select,textarea{width:100%;padding:10px 12px;border:1px solid #cdb58f;back
 .tab{border:0;background:transparent;padding:11px 18px;font:700 12px "DM Sans";cursor:pointer;color:#73563d;border-bottom:2px solid transparent;margin-bottom:-2px}
 .tab.active{color:#2c180f;border-bottom-color:#823d23;background:#efe2cb}
 
-.toolbar{display:grid;grid-template-columns:1fr 220px;gap:12px;margin-bottom:18px}
-.orders-list,.books-list,.inquiries-list{display:grid;gap:14px}
-
-.order-card{background:#fbf4e6;border:1px solid #cfb184;padding:18px}
-.order-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:1px solid #e3cfaf;padding-bottom:10px;margin-bottom:12px}
-.order-ref{font:700 15px Cinzel;color:#2c180f}
-.badges{display:flex;gap:8px;flex-wrap:wrap}
+.books-list,.inquiries-list{display:grid;gap:14px}
 .badge{padding:4px 9px;font-size:10px;font-weight:700;background:#e8d7ba;color:#4f311e}
-.badge.PAID,.badge.DELIVERED{background:#dff2e6;color:#155834}
-.badge.CANCELLED,.badge.FAILED{background:#fae5e5;color:#842020}
-.order-body{display:grid;grid-template-columns:1.1fr 1fr;gap:18px}
-.order-meta{font-size:13px;line-height:1.65;color:#4c3423}
-.order-controls{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-content:start}
-.order-controls .full-span{grid-column:span 2}
+.badge.PAID{background:#dff2e6;color:#155834}
 
 .book-row{background:#fbf4e6;border:1px solid #cfb184;padding:18px;display:grid;gap:16px}
 .book-top{display:grid;grid-template-columns:76px 1fr;gap:18px;align-items:start}

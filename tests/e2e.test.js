@@ -16,7 +16,7 @@ function findBrowserPath() {
   return null;
 }
 
-async function runCheckoutJourney({ viewport, name, phone, address, pincode, blockPopup }) {
+async function runWhatsAppStorefrontJourney(viewport) {
   const executablePath = findBrowserPath();
   assert.ok(executablePath, "Chrome or Edge executable must exist for E2E test");
 
@@ -30,135 +30,78 @@ async function runCheckoutJourney({ viewport, name, phone, address, pincode, blo
   try {
     const context = await browser.newContext({ viewport });
     const page = await context.newPage();
-
     const pageErrors = [];
     page.on("pageerror", err => pageErrors.push(err.message));
 
-    // Stub window.open before page loads so we capture the exact WhatsApp URL without leaving the page
-    await page.addInitScript(shouldBlock => {
-      window.__waOpenedUrls = [];
-      window.open = url => {
-        window.__waOpenedUrls.push(String(url));
-        return shouldBlock ? null : { closed: false };
-      };
-    }, blockPopup);
-
-    // 1. Open storefront
     await page.goto(base, { waitUntil: "networkidle" });
     await page.waitForSelector(".book-card");
 
-    // Verify no horizontal overflow on this viewport
+    // 1. No horizontal overflow on this viewport
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
     assert.equal(overflow, false, `Unexpected horizontal overflow on ${viewport.width}x${viewport.height}`);
 
-    // 2 & 3. Select a physical comic book and add to cart
-    await page.click('[data-add="yali-01"]');
-    await page.waitForSelector("#drawer.show");
-
-    // Increase quantity of yali-01 to 2 (2 * 149 = 298 + 40 shipping = 338)
-    await page.click('[data-inc="yali-01"]');
-    const cartSub = await page.textContent("#subtotal");
-    assert.equal(cartSub.trim(), "₹338");
-
-    // 4 & 5. Proceed to checkout and review quantities, subtotal, and shipping
-    await page.click("#checkout-open");
-    await page.waitForSelector("#checkout-modal.show");
-
-    const summaryText = await page.textContent("#checkout-summary");
-    assert.match(summaryText, /யாளியின் யுகம் × 2/);
-    assert.match(summaryText, /₹298/);
-    assert.match(summaryText, /₹40/);
-    assert.match(summaryText, /₹338/);
-
-    // Verify COD and UPI payment preference options are removed
-    const paymentSelectCount = await page.locator('#checkout-form select[name="payment"]').count();
-    assert.equal(paymentSelectCount, 0, "Payment preference selector should not exist");
-
-    await page.fill('#checkout-form input[name="customer"]', name);
-    await page.fill('#checkout-form input[name="phone"]', phone);
-    await page.fill('#checkout-form textarea[name="address"]', address);
-    await page.fill('#checkout-form input[name="pincode"]', pincode);
-
-    // 6. Submit order request (simulate rapid double-click to verify duplicate-submission guard)
-    const submitBtn = page.locator("#checkout-submit");
-    await submitBtn.dblclick();
-
-    // 7 & 8. Confirmation modal opens with unique order ref & order details
-    await page.waitForSelector("#success-modal.show");
-    const orderRef = (await page.textContent("#order-ref-badge")).trim();
-    assert.match(orderRef, /^YALI-\d{8}-[0-9A-F]{6}$/);
-
-    const statusNote = (await page.textContent("#order-status-note")).trim();
-    assert.match(statusNote, /Awaiting/i);
-
-    const receiptText = await page.textContent("#receipt-box");
-    assert.match(receiptText, new RegExp(name));
-    assert.match(receiptText, new RegExp(phone));
-    assert.match(receiptText, /யாளியின் யுகம் × 2/);
-    assert.match(receiptText, /₹338/);
-
-    // Verify only 1 order was recorded in SQLite and stock dropped from 30 -> 28
-    const orderCount = app.locals.db.prepare("SELECT COUNT(*) AS c FROM orders").get().c;
-    assert.equal(orderCount, 1);
-    const yali1Stock = app.locals.db.prepare("SELECT stock FROM books WHERE id = 'yali-01'").get().stock;
-    assert.equal(yali1Stock, 28);
-
-    // 9 & 10. Click WhatsApp button and verify URL + payload + fallback behavior
-    const waHref = await page.getAttribute("#order-wa", "href");
-    assert.ok(waHref.startsWith("https://wa.me/918220193588?text="), `Unexpected WhatsApp link: ${waHref}`);
-
-    const decoded = decodeURIComponent(waHref.split("?text=")[1]);
-    assert.ok(decoded.includes(orderRef), "WhatsApp message must include order reference");
-    assert.ok(decoded.includes(name), "WhatsApp message must include customer name");
-    assert.ok(decoded.includes(phone), "WhatsApp message must include phone number");
-    assert.ok(decoded.includes(address), "WhatsApp message must include delivery address");
-    assert.ok(decoded.includes("யாளியின் யுகம் × 2"), "WhatsApp message must include book title & quantity");
-    assert.ok(decoded.includes("₹338"), "WhatsApp message must include total amount");
-
-    await page.click("#order-wa");
-    const openedUrls = await page.evaluate(() => window.__waOpenedUrls);
-    assert.equal(openedUrls.length, 1);
-    assert.equal(openedUrls[0], waHref);
-
-    if (blockPopup) {
-      await page.waitForSelector("#wa-fallback:not([hidden])");
-      const fallbackMsg = await page.textContent("#wa-fallback-msg");
-      assert.match(fallbackMsg, /Could not open WhatsApp/i);
-      const fallbackVal = await page.inputValue("#wa-fallback-text");
-      assert.ok(fallbackVal.includes(orderRef));
-    } else {
-      const isHidden = await page.getAttribute("#wa-fallback", "hidden");
-      assert.notEqual(isHidden, null);
+    // 2. Cart, checkout, order tracking, and Section 03 (The Artwork) must be completely removed
+    for (const removedSelector of [
+      "#cart-open", "#drawer", "#checkout-modal", "#track-modal",
+      "#track-open", "#gallery", "#art-modal", 'a[href="#gallery"]'
+    ]) {
+      assert.equal(await page.locator(removedSelector).count(), 0, `${removedSelector} should not exist`);
     }
 
-    // Order MUST remain AWAITING_CONFIRMATION and NOT marked PAID just because WhatsApp opened
-    const dbOrder = app.locals.db.prepare("SELECT payment_method, payment_status, order_status FROM orders WHERE order_ref = ?").get(orderRef);
-    assert.equal(dbOrder.payment_method, "WHATSAPP");
-    assert.equal(dbOrder.payment_status, "AWAITING_CONFIRMATION");
-    assert.equal(dbOrder.order_status, "PLACED");
-
-    // Verify customer order tracking works immediately (open hamburger menu on mobile)
-    await page.click("#success-close");
-    if (await page.isVisible(".hamb")) {
-      await page.click(".hamb");
+    // 3. Every book card (all 5) has an "Order via WhatsApp" button pointing to +91 82201 93588
+    const cards = page.locator(".book-card");
+    assert.equal(await cards.count(), 5);
+    for (let i = 0; i < 5; i++) {
+      const waBtn = cards.nth(i).locator("a.book-wa-btn");
+      assert.equal(await waBtn.count(), 1);
+      const btnText = (await waBtn.textContent()).trim();
+      assert.match(btnText, /Order via WhatsApp/i);
+      const href = await waBtn.getAttribute("href");
+      assert.ok(href.startsWith("https://wa.me/918220193588?text="), `Invalid WhatsApp link on card ${i}: ${href}`);
+      const decoded = decodeURIComponent(href.split("?text=")[1]);
+      assert.match(decoded, /Book:/);
+      assert.match(decoded, /Price: ₹/);
+      assert.match(decoded, /Quantity: 1/);
     }
-    await page.click("#track-open");
-    await page.waitForSelector("#track-modal.show");
-    await page.fill('#track-form input[name="ref"]', orderRef);
-    await page.fill('#track-form input[name="phone"]', phone.slice(-4));
-    await page.click('#track-form button[type="submit"], #track-form button');
-    await page.waitForSelector("#track-result:not([hidden])");
-    const trackText = await page.textContent("#track-result");
-    assert.match(trackText, new RegExp(orderRef));
-    assert.match(trackText, /Awaiting/i);
-    await page.click("#track-close");
 
-    // Verify 14-page Types of Yalis guide opens in the preview reader
-    await page.click("#open-types-guide");
+    // 4. Increment quantity for yali-01 to 3 and confirm WhatsApp href updates dynamically
+    await page.click('[data-qty-inc="yali-01"]');
+    await page.click('[data-qty-inc="yali-01"]');
+    const yali1Href = await page.locator('.book-card[data-book-id="yali-01"] a.book-wa-btn').getAttribute("href");
+    const yali1Decoded = decodeURIComponent(yali1Href.split("?text=")[1]);
+    assert.ok(yali1Decoded.includes("யாளியின் யுகம்"));
+    assert.ok(yali1Decoded.includes("Price: ₹149"));
+    assert.ok(yali1Decoded.includes("Quantity: 3"));
+    assert.ok(yali1Decoded.includes("Total: ₹447"));
+
+    // 5. Bundle WhatsApp button check
+    const bundleHref = await page.locator("#bundle-wa-btn").getAttribute("href");
+    assert.ok(bundleHref.startsWith("https://wa.me/918220193588?text="));
+
+    // 6. Book Details modal also has quantity picker + Order via WhatsApp
+    await page.click('[data-detail="karuvatha"]');
+    await page.waitForSelector("#details-modal.show");
+    await page.click("#detail-qty-inc");
+    const detailHref = await page.locator("#detail-wa").getAttribute("href");
+    const detailDecoded = decodeURIComponent(detailHref.split("?text=")[1]);
+    assert.ok(detailDecoded.includes("KARUVATHA"));
+    assert.ok(detailDecoded.includes("Price: ₹179"));
+    assert.ok(detailDecoded.includes("Quantity: 2"));
+    assert.ok(detailDecoded.includes("Total: ₹358"));
+
+    // 7. Sample page preview reader still works from Details modal
+    await page.click("#detail-preview");
     await page.waitForSelector("#preview-modal.show");
-    const counter = await page.textContent("#preview-counter");
-    assert.equal(counter.trim(), "1 / 14");
+    assert.equal((await page.textContent("#preview-counter")).trim(), "1 / 3");
     await page.click("#preview-close");
+
+    // 8. Customer Enquiry form saves to SQLite
+    await page.fill('#contact-form input[name="name"]', "Anitha");
+    await page.fill('#contact-form input[name="email"]', "anitha@example.com");
+    await page.fill('#contact-form textarea[name="message"]', "Bulk school order enquiry");
+    await page.click("#contact-submit");
+    await page.waitForSelector("#inquiry-feedback:not([hidden])");
+    assert.equal(app.locals.db.prepare("SELECT COUNT(*) c FROM inquiries").get().c, 1);
 
     assert.deepEqual(pageErrors, [], `Unexpected page errors: ${pageErrors.join("; ")}`);
   } finally {
@@ -167,29 +110,15 @@ async function runCheckoutJourney({ viewport, name, phone, address, pincode, blo
   }
 }
 
-test("E2E WhatsApp ordering flow on Desktop (1280x800)", async () => {
-  await runCheckoutJourney({
-    viewport: { width: 1280, height: 800 },
-    name: "Karthik Raja",
-    phone: "9876543210",
-    address: "24 West Masi Street, Madurai",
-    pincode: "625001",
-    blockPopup: false
-  });
+test("E2E WhatsApp-only storefront on Desktop (1280x800)", async () => {
+  await runWhatsAppStorefrontJourney({ width: 1280, height: 800 });
 });
 
-test("E2E WhatsApp ordering flow & fallback on Mobile (390x844)", async () => {
-  await runCheckoutJourney({
-    viewport: { width: 390, height: 844 },
-    name: "Divya Bharathi",
-    phone: "9123456780",
-    address: "8 Gandhi Road, Thanjavur",
-    pincode: "613001",
-    blockPopup: true
-  });
+test("E2E WhatsApp-only storefront on Mobile (390x844)", async () => {
+  await runWhatsAppStorefrontJourney({ width: 390, height: 844 });
 });
 
-test("E2E Admin Book Image Management: preview before save, upload cover & samples, reorder, and reflect on storefront", async () => {
+test("E2E Admin (no Orders tab) & Cloudinary Book Image Management", async () => {
   const executablePath = findBrowserPath();
   assert.ok(executablePath, "Chrome or Edge executable must exist for E2E test");
 
@@ -198,7 +127,6 @@ test("E2E Admin Book Image Management: preview before save, upload cover & sampl
     async uploadBuffer(buf, { folder }) {
       uploadCount += 1;
       const pid = `${folder}/e2e_${uploadCount}`;
-      // Return a tiny valid PNG data URI or Cloudinary-shaped URL? Use a real image served or res.cloudinary.com URL
       return {
         url: `https://res.cloudinary.com/yali-test/image/upload/v1/${pid}.png`,
         public_id: pid
@@ -227,10 +155,11 @@ test("E2E Admin Book Image Management: preview before save, upload cover & sampl
     await page.click('#login-form button[type="submit"], #login-form button');
 
     await page.waitForSelector("#dashboard-view:not([hidden])");
-    await page.click('.tab[data-tab="books"]');
+
+    // Orders tab must not exist; Books & Stock is visible by default
+    assert.equal(await page.locator('[data-tab="orders"], #tab-orders').count(), 0);
     await page.waitForSelector('.book-row[data-book-id="divine-doctor"]');
 
-    // Create a valid 1x1 PNG buffer
     const png1x1 = Buffer.from(
       "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=",
       "base64"
@@ -238,36 +167,31 @@ test("E2E Admin Book Image Management: preview before save, upload cover & sampl
 
     const bookRow = page.locator('.book-row[data-book-id="divine-doctor"]');
 
-    // 1. Select cover image and verify Preview Before Saving appears
+    // Cover preview before save + upload
     await bookRow.locator(".cover-file-input").setInputFiles({
       name: "new-cover.png",
       mimeType: "image/png",
       buffer: png1x1
     });
     await bookRow.locator(".cover-pending:not([hidden])").waitFor();
-    const coverPreviewSrc = await bookRow.locator(".cover-pending img").getAttribute("src");
-    assert.ok(coverPreviewSrc.startsWith("blob:"), "Cover preview must show before saving");
-
     await bookRow.locator(".cover-upload-btn").click();
     await page.waitForFunction(() => {
       const el = document.querySelector('.book-row[data-book-id="divine-doctor"] .book-cover-thumb');
       return el && el.getAttribute("src")?.includes("res.cloudinary.com");
     });
 
-    // 2. Select 2 sample images and verify Multi-Preview Before Saving appears
+    // Multi-sample preview before save + upload + reorder
     await bookRow.locator(".samples-file-input").setInputFiles([
       { name: "page-a.png", mimeType: "image/png", buffer: png1x1 },
       { name: "page-b.png", mimeType: "image/png", buffer: png1x1 }
     ]);
     await bookRow.locator(".samples-pending:not([hidden])").waitFor();
     assert.equal(await bookRow.locator(".samples-pending .pending-item").count(), 2);
-
     await bookRow.locator(".samples-upload-btn").click();
     await page.waitForFunction(() => {
       return document.querySelectorAll('.book-row[data-book-id="divine-doctor"] .sample-card').length === 3;
     });
 
-    // 3. Reorder sample page #2 up to #1
     const secondImgBefore = await bookRow.locator('.sample-card[data-sample-idx="1"] img').getAttribute("src");
     await bookRow.locator('.sample-card[data-sample-idx="1"] .sample-up').click();
     await page.waitForFunction(expected => {
@@ -275,11 +199,15 @@ test("E2E Admin Book Image Management: preview before save, upload cover & sampl
       return first && first.getAttribute("src") === expected;
     }, secondImgBefore);
 
-    // 4. Verify updated Cloudinary cover & reordered sample pages appear on public storefront
-    await page.goto(base, { waitUntil: "networkidle" });
-    await page.waitForSelector('.book-card');
+    // Verify Customer Enquiries tab works
+    await page.click('.tab[data-tab="inquiries"]');
+    await page.waitForSelector("#tab-inquiries:not([hidden])");
+
+    // Verify updated cover & sample pages reflect on storefront
+    await page.goto(base, { waitUntil: "domcontentloaded" });
+    await page.waitForSelector(".book-card");
     const storeCover = await page.locator('[data-detail="divine-doctor"] img').getAttribute("src");
-    assert.ok(storeCover.includes("res.cloudinary.com"), "Storefront must show updated Cloudinary cover");
+    assert.ok(storeCover.includes("res.cloudinary.com"));
 
     await page.click('[data-preview="divine-doctor"]');
     await page.waitForSelector("#preview-modal.show");

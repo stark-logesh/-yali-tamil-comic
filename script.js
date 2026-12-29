@@ -4,22 +4,19 @@ const CONTACT_EMAIL = "mohanavelanllb@zohomail.in";
 const I18N = {
   en: {
     langBtn: "தமிழ்",
-    topline: "YALI COMICS SERIES · யாளியின் தொகுப்பு · PRINTED TAMIL BOOKS · FREE SHIPPING ON ORDERS ₹449+ · +91 82201 93588",
+    topline: "YALI COMICS SERIES · யாளியின் தொகுப்பு · PRINTED TAMIL & ENGLISH BOOKS · ORDER VIA WHATSAPP: +91 82201 93588",
     brandSub: "யாளியின் தொகுப்பு · TAMIL COMICS",
     navHome: "Home",
     navLegend: "The Legend",
     navBooks: "Books",
-    navArtwork: "Artwork",
     navContact: "Contact",
-    navTrack: "Track Order",
-    cartBtn: "Cart",
     heroEyebrow: "YALI COMICS SERIES · யாளி காமிக்ஸ்",
     heroTitle: "Legends are<br><em>born again.</em>",
     heroLead: "Yali Comics Series is one of the pioneering Tamil fantasy and adventure comic series centred around the mythical Yali — crafted to inspire children's creativity, imagination, and reading skills.",
     heroQuote: "“Books are among the most wonderful treasures in the world.”",
     heroCtaPrimary: "Explore the books ↗",
     heroCtaSecondary: "Discover the legend →",
-    heroFoot: "TAMIL FANTASY · PRINTED MONO EDITIONS · WHATSAPP ORDERING",
+    heroFoot: "TAMIL FANTASY · PRINTED MONO EDITIONS · ORDER VIA WHATSAPP",
     heroCaption: "Discover the world of stories",
     aboutKicker: "01 / THE LEGEND · யாளியின் தொகுப்பு",
     aboutTitle: "Ancient roots.<br><em>Untold adventures.</em>",
@@ -42,22 +39,15 @@ const I18N = {
     notesKicker: "IMPORTANT NOTES · முக்கிய குறிப்புகள்",
     noteCod: "COD (Cash on Delivery) not available",
     noteOverseas: "Shipping overseas not available (India only)",
-    noteDelivery: "Delivery charge added (Free on orders ₹449+)",
+    noteDelivery: "Delivery charge added (confirmed on WhatsApp)",
     booksKicker: "02 / THE COLLECTION · YALI BOOKS",
     booksTitle: "Find your next <em>adventure.</em>",
-    booksLead: "Browse printed Tamil & English editions from YALI BOOKS. Preview real interior pages, submit your delivery request, confirm via WhatsApp, and track your shipment anytime.",
+    booksLead: "Browse printed Tamil & English editions from YALI BOOKS. Preview real interior pages, choose your quantity, and order directly via WhatsApp.",
     giftBadge: "FREE GIFTS WITH BOOK PURCHASE",
     giftTitle: "Free Tote Bag + Bookmark",
     giftDesc: "Get a complimentary Yali Tote Bag + Bookmark with your book order — featured on the official YALI BOOKS offer.",
-    booksNote: 'All available titles are Paperback Mono editions. Standard shipping within India is ₹40 and <strong>FREE on orders ₹449+</strong>. Need bulk copies? Call or WhatsApp <a href="tel:+918220193588">+91 82201 93588</a>.',
-    galleryKicker: "03 / THE ARTWORK · யாளியின் உலகம்",
-    galleryTitle: "Glimpses of the <em>Yali world.</em>",
-    galleryLead: "Banners, realms, and mythical Yali lore. Click any artwork to enlarge, or flip through the 14-page Types of Yalis guide.",
-    typesKicker: "INTERACTIVE LORE GUIDE · 14 ILLUSTRATED PAGES",
-    typesTitle: "Types of Yalis – யாளிகளின் வகைகள்",
-    typesDesc: "Explore the legendary guardians of South Indian mythology — Mesha Yali, Simha Yali, Gaja Yali, and more — with bilingual Tamil and English descriptions.",
-    typesBtn: "Read 14-Page Yali Guide ↗",
-    contactKicker: "04 / GET IN TOUCH",
+    booksNote: 'All available titles are Paperback Mono editions. Orders are placed directly via WhatsApp on <a href="https://wa.me/918220193588" target="_blank" rel="noopener">+91 82201 93588</a>.',
+    contactKicker: "03 / GET IN TOUCH",
     contactTitle: "Stay connected.",
     contactLead: "Questions about an edition, school or children's reading copies, or delivery? Send an enquiry directly or reach us by phone, WhatsApp, or email.",
     contactCall: "CALL / WHATSAPP",
@@ -71,53 +61,29 @@ const I18N = {
     formSubmit: "Send enquiry ↗",
     formNote: "Saved directly for the seller. You can also",
     footerQuote: "“Books are among the most wonderful treasures in the world.”",
-    cartTitle: "Your cart",
-    sumRegular: "Items subtotal",
-    sumDiscount: "Collection bundle savings",
-    sumShipping: "Delivery shipping",
-    sumTotal: "Total",
-    checkoutBtn: "Proceed to checkout",
-    cartWaBtn: "Order cart on WhatsApp ↗",
-    cartNote: "Free delivery on orders ₹449 and above; otherwise ₹40 flat shipping.",
-    addToCart: "Add to cart +",
-    addBundle: "Add 4-Book Set +",
+    qtyLabel: "Quantity",
+    orderWa: "Order via WhatsApp ↗",
     comingSoon: "Coming Soon",
     previewPages: "Preview Pages",
     viewDetails: "Details",
-    buyWa: "Buy ↗",
-    outOfStock: "Out of stock",
-    checkoutKicker: "PHYSICAL DELIVERY",
-    checkoutTitle: "Delivery Details",
-    chkName: "Full name",
-    chkPhone: "Mobile number",
-    chkEmail: "Email (optional)",
-    chkAddr: "Full delivery address",
-    chkPin: "PIN code",
-    chkSubmit: "Submit Order Request",
-    chkNote: "Generates an order reference and shows your summary before opening WhatsApp for confirmation.",
-    trackKicker: "LIVE ORDER STATUS",
-    trackTitle: "Track your order",
-    trackBtn: "Track"
+    outOfStock: "Out of stock"
   },
   ta: {
     langBtn: "English",
-    topline: "யாளி காமிக்ஸ் · யாளியின் தொகுப்பு · அச்சிடப்பட்ட தமிழ் நூல்கள் · ₹449+ ஆர்டருக்கு இலவச அஞ்சல் · +91 82201 93588",
+    topline: "யாளி காமிக்ஸ் · யாளியின் தொகுப்பு · அச்சிடப்பட்ட தமிழ் & ஆங்கில நூல்கள் · வாட்ஸ்அப் ஆர்டர்: +91 82201 93588",
     brandSub: "யாளியின் தொகுப்பு · தமிழ் காமிக்ஸ்",
     navHome: "முகப்பு",
     navLegend: "தொன்மம்",
     navBooks: "நூல்கள்",
-    navArtwork: "ஓவியங்கள்",
     navContact: "தொடர்பு",
-    navTrack: "ஆர்டர் நிலை",
-    cartBtn: "கூடை",
     heroEyebrow: "யாளி காமிக்ஸ் தொடர் · YALI COMICS SERIES",
     heroTitle: "தொன்மங்கள்<br><em>மீண்டும் பிறக்கின்றன.</em>",
     heroLead: "மாய யாளியை மையமாகக் கொண்ட தமிழ் கற்பனை மற்றும் சாகச காமிக்ஸ் தொடர். குழந்தைகளின் படைப்பாற்றல், கற்பனைத்திறன் மற்றும் வாசிப்புப் பழக்கத்தை ஊக்குவிக்க உருவாக்கப்பட்டது.",
     heroQuote: "“உலகின் மிக அற்புதமான பொக்கிஷங்களில் புத்தகங்களும் ஒன்று.”",
     heroCtaPrimary: "நூல்களைப் பார்க்க ↗",
     heroCtaSecondary: "தொன்மத்தை அறிய →",
-    heroFoot: "தமிழ் கற்பனை · அச்சிடப்பட்ட நூல்கள் · வாட்ஸ்அப் ஆர்டர் வசதி",
-    heroCaption: "தமிழ் கற்பனை மற்றும் சாகச காமிக்ஸ் தொடர்",
+    heroFoot: "தமிழ் கற்பனை · அச்சிடப்பட்ட நூல்கள் · வாட்ஸ்அப் வழியாக ஆர்டர்",
+    heroCaption: "கதைகளின் உலகைக் கண்டறியுங்கள்",
     aboutKicker: "01 / தொன்மம் · யாளியின் தொகுப்பு",
     aboutTitle: "பண்டைய வேர்கள்.<br><em>புதிய சாகசங்கள்.</em>",
     emblemTitle: "அதிகாரப்பூர்வ இலச்சினை",
@@ -139,22 +105,15 @@ const I18N = {
     notesKicker: "முக்கிய குறிப்புகள் · IMPORTANT NOTES",
     noteCod: "COD (Cash on Delivery) கிடைக்காது",
     noteOverseas: "வெளிநாட்டிற்கு அனுப்ப இயலாது (இந்தியா மட்டும்)",
-    noteDelivery: "டெலிவரி கட்டணம் சேர்க்கப்படும் (₹449+ ஆர்டருக்கு இலவசம்)",
+    noteDelivery: "டெலிவரி கட்டணம் சேர்க்கப்படும் (வாட்ஸ்அப்பில் உறுதிசெய்யப்படும்)",
     booksKicker: "02 / நூல் தொகுப்பு · YALI BOOKS",
     booksTitle: "உங்கள் அடுத்த <em>சாகசத்தைத் தேர்ந்தெடுங்கள்.</em>",
-    booksLead: "YALI BOOKS வெளியீட்டின் அச்சிடப்பட்ட தமிழ் & ஆங்கில நூல்களைப் பாருங்கள். உண்மையான மாதிரிப் பக்கங்களைப் பார்வையிட்டு வாட்ஸ்அப் வழியாக ஆர்டர் செய்யலாம்.",
+    booksLead: "YALI BOOKS வெளியீட்டின் அச்சிடப்பட்ட தமிழ் & ஆங்கில நூல்களைப் பாருங்கள். மாதிரிப் பக்கங்களைப் பார்வையிட்டு, எண்ணிக்கையைத் தேர்ந்தெடுத்து வாட்ஸ்அப்பில் ஆர்டர் செய்யுங்கள்.",
     giftBadge: "நூல் வாங்கினால் இலவச பரிசுகள்",
     giftTitle: "இலவச பை + புக்மார்க்",
     giftDesc: "புத்தகம் வாங்கும் வாசகர்களுக்கு இலவச Yali Tote Bag மற்றும் Bookmark வழங்கப்படுகிறது.",
-    booksNote: 'அனைத்து நூல்களும் Paperback Mono பதிப்புகள். இந்தியாவிற்குள் அஞ்சல் கட்டணம் ₹40; <strong>₹449+ ஆர்டருக்கு இலவசம்</strong>. மொத்த ஆர்டருக்கு: <a href="tel:+918220193588">+91 82201 93588</a>.',
-    galleryKicker: "03 / ஓவியக் கூடம் · யாளியின் உலகம்",
-    galleryTitle: "யாளியின் உலகம் — <em>ஒரு பார்வை.</em>",
-    galleryLead: "யாளி உலகின் கொடிகள், கோட்டைகள் மற்றும் மாய உயிரினங்கள். 14 பக்க யாளிகளின் வகைகள் வழிகாட்டியையும் வாசிக்கலாம்.",
-    typesKicker: "சிறப்பு வழிகாட்டி · 14 பக்கங்கள்",
-    typesTitle: "யாளிகளின் வகைகள் – Types of Yalis",
-    typesDesc: "தென்னிந்தியப் புராணங்களின் காவல் தெய்வங்களான மேஷ யாளி, சிம்ம யாளி, கஜ யாளி உள்ளிட்ட வகைகளைப் படங்களுடன் படியுங்கள்.",
-    typesBtn: "14 பக்க வழிகாட்டியைப் படிக்க ↗",
-    contactKicker: "04 / தொடர்பு கொள்ள",
+    booksNote: 'அனைத்து நூல்களும் Paperback Mono பதிப்புகள். <a href="https://wa.me/918220193588" target="_blank" rel="noopener">+91 82201 93588</a> என்ற வாட்ஸ்அப் எண்ணில் நேரடியாக ஆர்டர் செய்யலாம்.',
+    contactKicker: "03 / தொடர்பு கொள்ள",
     contactTitle: "எங்களுடன் இணையுங்கள்.",
     contactLead: "நூல்கள், பள்ளி/குழந்தைகள் வாசிப்புப் பிரதிகள் அல்லது டெலிவரி குறித்த கேள்விகளுக்கு நேரடியாகத் தொடர்பு கொள்ளவும்.",
     contactCall: "அழைப்பு / வாட்ஸ்அப்",
@@ -168,90 +127,23 @@ const I18N = {
     formSubmit: "விசாரணை அனுப்பு ↗",
     formNote: "விற்பனையாளருக்கு நேரடியாகச் சேமிக்கப்படும். அல்லது",
     footerQuote: "“உலகின் மிக அற்புதமான பொக்கிஷங்களில் புத்தகங்களும் ஒன்று.”",
-    cartTitle: "உங்கள் கூடை",
-    sumRegular: "நூல்கள் மதிப்பு",
-    sumDiscount: "தொகுப்பு தள்ளுபடி",
-    sumShipping: "அஞ்சல் கட்டணம்",
-    sumTotal: "மொத்தம்",
-    checkoutBtn: "ஆர்டர் செய்யத் தொடரவும்",
-    cartWaBtn: "வாட்ஸ்அப்பில் ஆர்டர் செய்ய ↗",
-    cartNote: "₹449 மற்றும் அதற்கு மேற்பட்ட ஆர்டர்களுக்கு இலவச டெலிவரி; மற்றவர்களுக்கு ₹40.",
-    addToCart: "கூடையில் சேர் +",
-    addBundle: "4 நூல் தொகுப்பைச் சேர் +",
+    qtyLabel: "எண்ணிக்கை",
+    orderWa: "வாட்ஸ்அப்பில் ஆர்டர் செய்யவும் ↗",
     comingSoon: "விரைவில் வருகிறது",
     previewPages: "மாதிரிப் பக்கங்கள்",
     viewDetails: "விவரம்",
-    buyWa: "வாங்க ↗",
-    outOfStock: "கையிருப்பில் இல்லை",
-    checkoutKicker: "நேரடி அஞ்சல் டெலிவரி",
-    checkoutTitle: "டெலிவரி விவரங்கள்",
-    chkName: "முழுப் பெயர்",
-    chkPhone: "கைபேசி எண்",
-    chkEmail: "மின்னஞ்சல் (விருப்பம்)",
-    chkAddr: "முழு டெலிவரி முகவரி",
-    chkPin: "பின் குறியீடு (PIN)",
-    chkSubmit: "ஆர்டர் கோரிக்கையைச் சமர்ப்பிக்கவும்",
-    chkNote: "உங்கள் ஆர்டர் குறிப்பு எண் உருவாக்கப்பட்டு, வாட்ஸ்அப்பில் உறுதிசெய்யும் முன் விவரங்கள் காட்டப்படும்.",
-    trackKicker: "ஆர்டர் நிலை",
-    trackTitle: "ஆர்டரைக் கண்காணிக்கவும்",
-    trackBtn: "பார்"
+    outOfStock: "கையிருப்பில் இல்லை"
   }
 };
-
-const galleryItems = [
-  { src: "assets/banner-1.png", tag: "யாளியின் உலகம்", title: "Royal Purple & Gold Yali Banner", tall: true },
-  { src: "assets/banner-2.png", tag: "யாளியின் உலகம்", title: "War Drummer · டும்!! டும்!!", tall: true },
-  { src: "assets/banner-3.png", tag: "யாளியின் உலகம்", title: "Carved Temple Guardian Relief", tall: true },
-  { src: "assets/art-yali-palace-gate.png", tag: "SANCTUARY", title: "Sunlit Yali Palace Gate" },
-  { src: "assets/art-tamil-village.png", tag: "HOMELAND", title: "Traditional Tamil Village" },
-  { src: "assets/art-dark-sanctum.png", tag: "MYSTERY", title: "The Shadowed Sanctum" },
-  { src: "assets/bookmark-thirukkural.png", tag: "GIFT BOOKMARK", title: "Tirukkural Collector Bookmark" },
-  { src: "assets/art-temple-banners.png", tag: "CITADEL", title: "Temple Citadel & Yali Banners" },
-  { src: "assets/art-fortified-kingdom.png", tag: "WORLD BUILDING", title: "The Fortified Kingdom" },
-  { src: "assets/art-war-machines.png", tag: "THE LEGION", title: "Yali Banner Siege Engines" },
-  { src: "assets/art-yali-voyage.png", tag: "ADVENTURE", title: "Yali Aboard the Ship" },
-  { src: "assets/art-ancient-scroll.png", tag: "LORE", title: "Scroll of Ancient Beasts" }
-];
-
-const typesOfYalisPages = Array.from({ length: 14 }, (_, i) => {
-  const num = String(i + 1).padStart(2, "0");
-  return {
-    img: `assets/types-${num}.jpg`,
-    title_en: i === 0 ? "Cover · Types of Yalis" : `Types of Yalis · Page ${i + 1}`,
-    title_ta: i === 0 ? "அட்டைப்படம் · யாளிகளின் வகைகள்" : `யாளிகளின் வகைகள் · பக்கம் ${i + 1}`,
-    caption_en: "From the illustrated guide: The Legendary Guardians of South Indian Mythology.",
-    caption_ta: "தென்னிந்தியப் புராணங்களின் காவல் தெய்வங்களான யாளிகளின் வகைகள் வழிகாட்டி."
-  };
-});
 
 const $ = s => document.querySelector(s);
 
 let lang = localStorage.getItem("yali-lang") || "en";
 let books = [];
 let bundles = [];
-let shippingConfig = { standardFee: 40, freeThreshold: 449 };
-let cart = normalizeCart(JSON.parse(localStorage.getItem("yali-cart") || "{}"));
+const bookQuantities = {};
 let previewState = { book: null, index: 0 };
-let checkoutIdempotencyKey = "";
-let isSubmittingOrder = false;
-let currentWaMessage = "";
-
-function newIdempotencyKey() {
-  if (window.crypto && typeof window.crypto.randomUUID === "function") {
-    return window.crypto.randomUUID();
-  }
-  return `ord-${Date.now()}-${Math.random().toString(16).slice(2, 10)}`;
-}
-
-function normalizeCart(raw) {
-  const clean = {};
-  if (!raw || typeof raw !== "object") return clean;
-  for (const [k, v] of Object.entries(raw)) {
-    const qty = Math.floor(Number(v));
-    if (qty > 0) clean[k] = qty;
-  }
-  return clean;
-}
+let detailBookId = null;
 
 function t(key) {
   return (I18N[lang] && I18N[lang][key]) || I18N.en[key] || key;
@@ -265,10 +157,32 @@ function waLink(text) {
   return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
 }
 
-function saveCart() {
-  checkoutIdempotencyKey = newIdempotencyKey();
-  localStorage.setItem("yali-cart", JSON.stringify(cart));
-  renderCart();
+function getBookQty(id) {
+  return Math.max(1, Number(bookQuantities[id] || 1));
+}
+
+function buildBookWhatsAppUrl(book, qty) {
+  const safeQty = Math.max(1, Number(qty || 1));
+  const total = book.price * safeQty;
+  const label = book.title_en && book.title_en !== book.title_ta
+    ? `${book.title_ta} (${book.title_en})`
+    : book.title_ta;
+  const msg =
+    `Hello, I would like to order from YALI BOOKS:\n` +
+    `Book: ${label}\n` +
+    `Price: ${money(book.price)}\n` +
+    `Quantity: ${safeQty}\n` +
+    `Total: ${money(total)}`;
+  return waLink(msg);
+}
+
+function buildBundleWhatsAppUrl(bundle) {
+  const msg =
+    `Hello, I would like to order the bundle from YALI BOOKS:\n` +
+    `Bundle: ${bundle.title_en}\n` +
+    `Price: ${money(bundle.bundle_price)}\n` +
+    `Quantity: 1`;
+  return waLink(msg);
 }
 
 function applyTranslations() {
@@ -289,33 +203,23 @@ async function loadCatalog() {
     const data = await res.json();
     books = data.books || [];
     bundles = data.bundles || [];
-    shippingConfig = data.shipping || shippingConfig;
   } catch (err) {
     console.error("Failed to fetch catalog:", err);
   }
   renderBundleBanner();
   renderBooks();
-  renderCart();
-}
-
-function getBundleBookStock(bundle) {
-  const bundleBooks = bundle.book_ids.map(id => books.find(b => b.id === id)).filter(Boolean);
-  if (bundleBooks.length !== bundle.book_ids.length) return 0;
-  if (bundleBooks.some(b => b.coming_soon)) return 0;
-  return Math.min(...bundleBooks.map(b => b.stock));
 }
 
 function renderBundleBanner() {
   const container = $("#bundle-banner");
-  const trilogy = bundles[0];
-  if (!trilogy) {
+  const bundle = bundles[0];
+  if (!bundle) {
     container.innerHTML = "";
     return;
   }
-  const bundleBooks = trilogy.book_ids.map(id => books.find(b => b.id === id)).filter(Boolean);
-  const avail = getBundleBookStock(trilogy);
-  const title = lang === "ta" ? trilogy.title_ta : trilogy.title_en;
-  const desc = lang === "ta" ? trilogy.description_ta : trilogy.description_en;
+  const bundleBooks = bundle.book_ids.map(id => books.find(b => b.id === id)).filter(Boolean);
+  const title = lang === "ta" ? bundle.title_ta : bundle.title_en;
+  const desc = lang === "ta" ? bundle.description_ta : bundle.description_en;
 
   container.innerHTML = `
     <div class="bundle-card">
@@ -323,30 +227,24 @@ function renderBundleBanner() {
         ${bundleBooks.map(b => `<img src="${b.cover_url || "assets/yali-logo.png"}" alt="${b.title_ta}">`).join("")}
       </div>
       <div class="bundle-info">
-        <span class="bundle-badge">${trilogy.badge}</span>
+        <span class="bundle-badge">${bundle.badge}</span>
         <h3>${title}</h3>
         <p>${desc}</p>
       </div>
       <div class="bundle-cta">
         <div class="bundle-pricing">
-          <s>${money(trilogy.regular_price)}</s>
-          <b>${money(trilogy.bundle_price)}</b>
+          <s>${money(bundle.regular_price)}</s>
+          <b>${money(bundle.bundle_price)}</b>
         </div>
-        <button class="btn gold" id="add-trilogy-btn" ${avail <= 0 ? "disabled" : ""}>
-          ${avail <= 0 ? t("outOfStock") : t("addBundle")}
-        </button>
+        <a class="btn wa" id="bundle-wa-btn" href="${buildBundleWhatsAppUrl(bundle)}" target="_blank" rel="noopener">${t("orderWa")}</a>
       </div>
     </div>
   `;
-
-  const btn = $("#add-trilogy-btn");
-  if (btn) {
-    btn.onclick = () => addCartItem(`bundle:${trilogy.id}`);
-  }
 }
 
 function renderBooks() {
   $("#book-grid").innerHTML = books.map(p => {
+    const qty = getBookQty(p.id);
     const desc = lang === "ta" ? (p.description_ta || p.description_en) : p.description_en;
     const stockBadge = p.coming_soon
       ? `<span class="stock-badge low">${t("comingSoon")}</span>`
@@ -356,22 +254,11 @@ function renderBooks() {
           ? `<span class="stock-badge low">${lang === "ta" ? `மீதம் ${p.stock}` : `Only ${p.stock} left`}</span>`
           : `<span class="stock-badge">${lang === "ta" ? "கையிருப்பில்" : "In Stock"}</span>`;
 
-    const priceHtml = p.coming_soon
-      ? `<span class="price">${t("comingSoon")}</span>`
-      : `<div class="price-wrap">${p.original_price > p.price ? `<s class="orig-price">${money(p.original_price)}</s>` : ""}<span class="price">${money(p.price)}</span></div>`;
-
+    const priceHtml = `<div class="price-wrap">${p.original_price > p.price ? `<s class="orig-price">${money(p.original_price)}</s>` : ""}<span class="price">${money(p.price)}</span></div>`;
     const specsLine = [p.format, p.language, p.pages > 0 ? `${p.pages} Pages` : ""].filter(Boolean).join(" · ");
 
-    const primaryAction = p.coming_soon
-      ? `<button class="btn gold" data-coming="${p.id}">${t("comingSoon")}</button>`
-      : `<button class="btn gold" data-add="${p.id}" ${p.stock <= 0 ? "disabled" : ""}>${p.stock <= 0 ? t("outOfStock") : t("addToCart")}</button>`;
-
-    const waAction = p.coming_soon
-      ? `<button class="btn wa" data-coming="${p.id}">${t("comingSoon")}</button>`
-      : `<a class="btn wa" href="${waLink(`Hello, I want to buy ${p.title_ta} - ${money(p.price)}`)}" target="_blank" rel="noopener">${t("buyWa")}</a>`;
-
     return `
-      <article class="book-card">
+      <article class="book-card" data-book-id="${p.id}">
         <div class="book-cover" data-detail="${p.id}">
           <img src="${p.cover_url || "assets/yali-logo.png"}" alt="${p.title_ta} (${p.title_en}) cover">
           <span class="book-tag">${p.tag}</span>
@@ -388,23 +275,30 @@ function renderBooks() {
             <small>ISBN: ${p.isbn}</small>
           </div>
           <div class="book-actions">
-            ${primaryAction}
-            <div class="book-actions-row">
-              <button class="btn ghost" data-preview="${p.id}">${t("previewPages")}</button>
-              <button class="btn ghost" data-detail="${p.id}">${t("viewDetails")}</button>
+            <div class="qty-picker">
+              <span>${t("qtyLabel")}</span>
+              <div class="qty-controls">
+                <button type="button" data-qty-dec="${p.id}" aria-label="Decrease quantity">−</button>
+                <span class="book-qty-val">${qty}</span>
+                <button type="button" data-qty-inc="${p.id}" aria-label="Increase quantity">+</button>
+              </div>
             </div>
-            ${waAction}
+            <a class="btn wa full book-wa-btn" href="${buildBookWhatsAppUrl(p, qty)}" target="_blank" rel="noopener">${t("orderWa")}</a>
+            <div class="book-actions-row">
+              <button type="button" class="btn ghost" data-preview="${p.id}">${t("previewPages")}</button>
+              <button type="button" class="btn ghost" data-detail="${p.id}">${t("viewDetails")}</button>
+            </div>
           </div>
         </div>
       </article>
     `;
   }).join("");
 
-  document.querySelectorAll("[data-add]").forEach(b => {
-    b.onclick = () => addCartItem(b.dataset.add);
+  document.querySelectorAll("[data-qty-dec]").forEach(btn => {
+    btn.onclick = () => updateCardQty(btn.dataset.qtyDec, -1);
   });
-  document.querySelectorAll("[data-coming]").forEach(b => {
-    b.onclick = () => alert(lang === "ta" ? "இந்தப் புத்தகம் விரைவில் வெளியிடப்படும்!" : "This book will be released soon! Preview its sample pages in the meantime.");
+  document.querySelectorAll("[data-qty-inc]").forEach(btn => {
+    btn.onclick = () => updateCardQty(btn.dataset.qtyInc, 1);
   });
   document.querySelectorAll("[data-detail], [data-book]").forEach(el => {
     el.onclick = () => openDetails(el.dataset.detail || el.dataset.book);
@@ -414,169 +308,28 @@ function renderBooks() {
   });
 }
 
-function addCartItem(key) {
-  cart[key] = (cart[key] || 0) + 1;
-  saveCart();
-  openCart();
-}
-
-function computeCartTotals() {
-  let count = 0;
-  let regularSubtotal = 0;
-  let explicitDiscount = 0;
-  const individualBookCounts = {};
-  const lineSummaries = [];
-  const rows = [];
-
-  for (const [key, qty] of Object.entries(cart)) {
-    if (qty <= 0) continue;
-    if (key.startsWith("bundle:")) {
-      const id = key.slice("bundle:".length);
-      const bundle = bundles.find(b => b.id === id);
-      if (!bundle) continue;
-      count += qty;
-      regularSubtotal += bundle.regular_price * qty;
-      explicitDiscount += bundle.savings * qty;
-      const title = lang === "ta" ? bundle.title_ta : bundle.title_en;
-      lineSummaries.push(`${bundle.title_ta} × ${qty}`);
-      const firstBook = books.find(b => b.id === bundle.book_ids[0]);
-      rows.push({
-        key,
-        type: "bundle",
-        id: bundle.id,
-        qty,
-        title,
-        sub: `${money(bundle.bundle_price)} · 3-Book Set`,
-        thumb: firstBook ? firstBook.cover_url : "assets/book-1-yaliyin-yugam.png"
-      });
-    } else {
-      const p = books.find(x => x.id === key);
-      if (!p) continue;
-      count += qty;
-      regularSubtotal += p.price * qty;
-      individualBookCounts[p.id] = (individualBookCounts[p.id] || 0) + qty;
-      lineSummaries.push(`${p.title_ta} (${p.title_en}) × ${qty}`);
-      rows.push({
-        key,
-        type: "book",
-        id: p.id,
-        qty,
-        title: p.title_ta,
-        sub: `${money(p.price)} · ${p.format} · ${p.language}`,
-        thumb: p.cover_url || "assets/yali-logo.png"
-      });
-    }
+function updateCardQty(id, delta) {
+  const book = books.find(b => b.id === id);
+  if (!book) return;
+  const next = Math.max(1, Math.min(99, getBookQty(id) + delta));
+  bookQuantities[id] = next;
+  const card = document.querySelector(`.book-card[data-book-id="${id}"]`);
+  if (card) {
+    card.querySelector(".book-qty-val").textContent = String(next);
+    card.querySelector(".book-wa-btn").href = buildBookWhatsAppUrl(book, next);
   }
-
-  let autoSetDiscount = 0;
-  const activeBundle = bundles.find(b => b.id === "yali-collection") || bundles[0];
-  if (activeBundle && activeBundle.book_ids.length > 0 && activeBundle.savings > 0) {
-    const completeSets = Math.min(...activeBundle.book_ids.map(id => individualBookCounts[id] || 0));
-    if (completeSets > 0) {
-      autoSetDiscount = completeSets * activeBundle.savings;
-    }
+  if (detailBookId === id && $("#details-modal").classList.contains("show")) {
+    $("#detail-qty-val").textContent = String(next);
+    $("#detail-wa").href = buildBookWhatsAppUrl(book, next);
   }
-
-  const discount = explicitDiscount + autoSetDiscount;
-  const afterDiscount = Math.max(0, regularSubtotal - discount);
-  const shippingFee = count === 0 ? 0 : (afterDiscount >= shippingConfig.freeThreshold ? 0 : shippingConfig.standardFee);
-  const total = afterDiscount + shippingFee;
-
-  return { count, regularSubtotal, discount, afterDiscount, shippingFee, total, lineSummaries, rows };
-}
-
-function renderCart() {
-  const summary = computeCartTotals();
-  $("#cart-count").textContent = summary.count;
-
-  // Shipping progress bar
-  const meter = $("#ship-meter");
-  if (summary.count === 0) {
-    meter.innerHTML = lang === "ta"
-      ? `₹${shippingConfig.freeThreshold}+ ஆர்டர்களுக்கு <strong>இலவச டெலிவரி</strong>!`
-      : `Add books worth <strong>${money(shippingConfig.freeThreshold)}+</strong> for <strong>FREE shipping</strong>.`;
-  } else if (summary.afterDiscount >= shippingConfig.freeThreshold) {
-    meter.innerHTML = (lang === "ta"
-      ? `🎉 <strong>இலவச டெலிவரி</strong> தகுதி பெற்றுள்ளீர்கள்!`
-      : `🎉 You unlocked <strong>FREE shipping</strong> on this order!`) +
-      `<div class="ship-bar"><span style="width:100%"></span></div>`;
-  } else {
-    const rem = shippingConfig.freeThreshold - summary.afterDiscount;
-    const pct = Math.min(100, Math.round((summary.afterDiscount / shippingConfig.freeThreshold) * 100));
-    meter.innerHTML = (lang === "ta"
-      ? `இலவச டெலிவரி பெற இன்னும் <strong>${money(rem)}</strong> சேர்க்கவும்.`
-      : `Add <strong>${money(rem)}</strong> more to unlock <strong>FREE shipping</strong>.`) +
-      `<div class="ship-bar"><span style="width:${pct}%"></span></div>`;
-  }
-
-  $("#cart-items").innerHTML = summary.rows.map(r => `
-    <div class="cart-row">
-      <img class="cart-thumb" src="${r.thumb}" alt="${r.title}">
-      <div>
-        <b>${r.title}</b>
-        <small>${r.sub}</small>
-      </div>
-      <div class="qty">
-        <button data-dec="${r.key}" aria-label="Decrease quantity">−</button>
-        <span>${r.qty}</span>
-        <button data-inc="${r.key}" aria-label="Increase quantity">+</button>
-      </div>
-    </div>
-  `).join("") || `<p>${lang === "ta" ? "உங்கள் கூடை காலியாக உள்ளது." : "Your cart is empty. Browse the collection to add a book."}</p>`;
-
-  $("#sum-regular").textContent = money(summary.regularSubtotal);
-  $("#sum-discount-row").hidden = summary.discount <= 0;
-  $("#sum-discount").textContent = `−${money(summary.discount)}`;
-  $("#sum-shipping").textContent = summary.count === 0 ? "₹0" : (summary.shippingFee === 0 ? (lang === "ta" ? "இலவசம்" : "FREE") : money(summary.shippingFee));
-  $("#subtotal").textContent = money(summary.total);
-
-  document.querySelectorAll("[data-inc]").forEach(b => {
-    b.onclick = () => {
-      cart[b.dataset.inc] = (cart[b.dataset.inc] || 0) + 1;
-      saveCart();
-    };
-  });
-  document.querySelectorAll("[data-dec]").forEach(b => {
-    b.onclick = () => {
-      const k = b.dataset.dec;
-      cart[k]--;
-      if (cart[k] <= 0) delete cart[k];
-      saveCart();
-    };
-  });
-
-  $("#checkout-open").disabled = summary.count === 0;
-  const waBtn = $("#cart-wa");
-  if (summary.count === 0) {
-    waBtn.classList.add("disabled");
-    waBtn.href = "#";
-  } else {
-    waBtn.classList.remove("disabled");
-    waBtn.href = waLink(
-      `Hello, I would like to order from Yali Comics Series:\n${summary.lineSummaries.join("\n")}\nTotal (incl. shipping): ${money(summary.total)}`
-    );
-  }
-}
-
-function renderGallery() {
-  $("#gallery-grid").innerHTML = galleryItems.map((item, idx) => `
-    <button type="button" class="art-card${item.tall ? " tall" : ""}" data-art="${idx}">
-      <img src="${item.src}" alt="${item.title}" loading="lazy">
-      <span class="art-overlay">
-        <small>${item.tag}</small>
-        <b>${item.title}</b>
-      </span>
-    </button>
-  `).join("");
-
-  document.querySelectorAll("[data-art]").forEach(btn => {
-    btn.onclick = () => openArt(galleryItems[Number(btn.dataset.art)]);
-  });
 }
 
 function openDetails(id) {
   const p = books.find(x => x.id === id);
   if (!p) return;
+  detailBookId = p.id;
+  const qty = getBookQty(p.id);
+
   $("#detail-cover").src = p.cover_url || "assets/yali-logo.png";
   $("#detail-cover").alt = `${p.title_ta} cover`;
   $("#detail-tag").textContent = p.tag;
@@ -585,13 +338,13 @@ function openDetails(id) {
   $("#detail-desc").textContent = lang === "ta" ? (p.description_ta || p.description_en) : p.description_en;
 
   const origEl = $("#detail-orig-price");
-  if (p.original_price > p.price && !p.coming_soon) {
+  if (p.original_price > p.price) {
     origEl.textContent = money(p.original_price);
     origEl.hidden = false;
   } else {
     origEl.hidden = true;
   }
-  $("#detail-price").textContent = p.coming_soon ? t("comingSoon") : money(p.price);
+  $("#detail-price").textContent = money(p.price);
 
   const stockEl = $("#detail-stock");
   stockEl.className = `stock-pill${(!p.coming_soon && p.stock <= 0) ? " out" : ""}`;
@@ -612,56 +365,28 @@ function openDetails(id) {
   }
   $("#detail-isbn").textContent = p.isbn;
 
-  const addBtn = $("#detail-add");
-  addBtn.disabled = !p.coming_soon && p.stock <= 0;
-  addBtn.textContent = p.coming_soon ? t("comingSoon") : (p.stock <= 0 ? t("outOfStock") : t("addToCart"));
-  addBtn.onclick = () => {
-    if (p.coming_soon) {
-      alert(lang === "ta" ? "இந்தப் புத்தகம் விரைவில் வெளியிடப்படும்!" : "This book will be released soon!");
-      return;
-    }
-    $("#details-modal").classList.remove("show");
-    addCartItem(p.id);
-  };
+  $("#detail-qty-val").textContent = String(qty);
+  $("#detail-wa").href = buildBookWhatsAppUrl(p, qty);
+  $("#detail-wa").textContent = t("orderWa");
   $("#detail-preview").onclick = () => {
     $("#details-modal").classList.remove("show");
     openPreview(p.id);
   };
-  const waBtn = $("#detail-wa");
-  if (p.coming_soon) {
-    waBtn.href = "#";
-    waBtn.onclick = e => {
-      e.preventDefault();
-      alert(lang === "ta" ? "இந்தப் புத்தகம் விரைவில் வெளியிடப்படும்!" : "This book will be released soon!");
-    };
-    waBtn.textContent = t("comingSoon");
-  } else {
-    waBtn.onclick = null;
-    waBtn.href = waLink(`Hello, I want to buy ${p.title_ta} - ${money(p.price)}`);
-    waBtn.textContent = t("buyWa");
-  }
   $("#details-modal").classList.add("show");
 }
 
-function openTypesGuide() {
-  previewState = {
-    book: {
-      tag: "LORE GUIDE · 14 PAGES",
-      title_ta: "யாளிகளின் வகைகள்",
-      title_en: "Types of Yalis",
-      sample_pages: typesOfYalisPages
-    },
-    index: 0
-  };
-  renderPreviewPage();
-  $("#preview-modal").classList.add("show");
-}
+$("#detail-qty-dec").onclick = () => {
+  if (detailBookId) updateCardQty(detailBookId, -1);
+};
+$("#detail-qty-inc").onclick = () => {
+  if (detailBookId) updateCardQty(detailBookId, 1);
+};
 
 function openPreview(id) {
   const p = books.find(x => x.id === id);
   if (!p) return;
   const pages = p.sample_pages && p.sample_pages.length ? p.sample_pages : [
-    { img: p.cover_url, title_en: p.title_en, title_ta: p.title_ta, caption_en: p.description_en, caption_ta: p.description_ta }
+    { img: p.cover_url || "assets/yali-logo.png", title_en: p.title_en, title_ta: p.title_ta, caption_en: p.description_en, caption_ta: p.description_ta }
   ];
   previewState = { book: { ...p, sample_pages: pages }, index: 0 };
   renderPreviewPage();
@@ -706,254 +431,6 @@ $("#preview-next").onclick = () => {
   }
 };
 
-function openArt(item) {
-  if (!item) return;
-  $("#art-modal-img").src = item.src;
-  $("#art-modal-img").alt = item.title;
-  $("#art-modal-tag").textContent = item.tag;
-  $("#art-modal-title").textContent = item.title;
-  $("#art-modal").classList.add("show");
-}
-
-function openCart() {
-  $("#drawer").classList.add("show");
-  $("#shade").classList.add("show");
-}
-
-function closeCart() {
-  $("#drawer").classList.remove("show");
-  $("#shade").classList.remove("show");
-}
-
-function renderCheckoutSummary() {
-  const s = computeCartTotals();
-  const itemsReviewHtml = s.rows.map(r => {
-    const unit = r.type === "bundle"
-      ? (bundles.find(b => b.id === r.id)?.bundle_price || 0)
-      : (books.find(b => b.id === r.id)?.price || 0);
-    return `<div class="row"><span>${r.title} × ${r.qty}</span><span>${money(unit * r.qty)}</span></div>`;
-  }).join("");
-
-  $("#checkout-summary").innerHTML = `
-    <div class="items-review">${itemsReviewHtml}</div>
-    <div class="row"><span>${t("sumRegular")}</span><span>${money(s.regularSubtotal)}</span></div>
-    ${s.discount > 0 ? `<div class="row"><span>${t("sumDiscount")}</span><span>−${money(s.discount)}</span></div>` : ""}
-    <div class="row"><span>${t("sumShipping")}</span><span>${s.shippingFee === 0 ? "FREE" : money(s.shippingFee)}</span></div>
-    <div class="row total"><span>${t("sumTotal")}</span><span>${money(s.total)}</span></div>
-  `;
-}
-
-function formatOrderMethod(method) {
-  if (method === "WHATSAPP") return lang === "ta" ? "வாட்ஸ்அப் உறுதிப்படுத்தல்" : "WhatsApp Confirmation";
-  return method || (lang === "ta" ? "வாட்ஸ்அப் உறுதிப்படுத்தல்" : "WhatsApp Confirmation");
-}
-
-function formatPaymentStatus(status) {
-  const map = {
-    AWAITING_CONFIRMATION: lang === "ta" ? "வாட்ஸ்அப் உறுதிப்படுத்தலுக்காகக் காத்திருக்கிறது" : "Awaiting WhatsApp Confirmation",
-    PENDING: lang === "ta" ? "நிலுவையில் உள்ளது" : "Pending Confirmation",
-    PAID: lang === "ta" ? "கட்டணம் செலுத்தப்பட்டது" : "Paid",
-    FAILED: lang === "ta" ? "தோல்வி" : "Failed",
-    REFUNDED: lang === "ta" ? "திருப்பி அளிக்கப்பட்டது" : "Refunded"
-  };
-  return map[status] || status;
-}
-
-function showSuccessReceipt(order) {
-  $("#success-heading").textContent = lang === "ta" ? "ஆர்டர் கோரிக்கை பதிவு செய்யப்பட்டது" : "Order Request Saved";
-  $("#order-ref-badge").textContent = order.order_ref;
-  $("#order-status-note").textContent = formatPaymentStatus(order.payment_status);
-
-  const itemsHtml = (order.items || []).map(it =>
-    `<div class="r-row"><span>${it.title_ta} × ${it.qty}</span><span>${money(it.unit_price * it.qty)}</span></div>`
-  ).join("");
-
-  $("#receipt-box").innerHTML = `
-    <div class="r-row"><span>Customer</span><b>${order.customer_name}</b></div>
-    <div class="r-row"><span>Mobile</span><span>${order.phone}</span></div>
-    <div class="r-row"><span>Address</span><span>${order.address}, PIN ${order.pincode}</span></div>
-    <div class="r-row"><span>Order Channel</span><b>${formatOrderMethod(order.payment_method)}</b></div>
-    <div class="r-row"><span>Status</span><b>${formatPaymentStatus(order.payment_status)}</b></div>
-    ${itemsHtml}
-    ${order.discount > 0 ? `<div class="r-row"><span>Bundle Savings</span><span>−${money(order.discount)}</span></div>` : ""}
-    <div class="r-row"><span>Shipping</span><span>${order.shipping_fee === 0 ? "FREE" : money(order.shipping_fee)}</span></div>
-    <div class="r-row total"><span>Total</span><span>${money(order.total)}</span></div>
-  `;
-
-  const itemsText = (order.items || []).map(it => `${it.title_ta} × ${it.qty}`).join(", ");
-  currentWaMessage =
-    `Hello, I submitted a Yali order request (${order.order_ref}):\n` +
-    `Items: ${itemsText}\n` +
-    `Total: ${money(order.total)}\n` +
-    `Status: ${formatPaymentStatus(order.payment_status)}\n` +
-    `Name: ${order.customer_name}\n` +
-    `Phone: ${order.phone}\n` +
-    `Address: ${order.address}, PIN: ${order.pincode}`;
-
-  $("#order-wa").href = waLink(currentWaMessage);
-  $("#wa-fallback").hidden = true;
-  $("#wa-fallback-text").value = currentWaMessage;
-  $("#wa-copy-btn").textContent = lang === "ta" ? "விவரங்களை நகலெடுக்கவும்" : "Copy Order Details";
-
-  $("#success-modal").classList.add("show");
-}
-
-$("#checkout-open").onclick = () => {
-  if (!Object.keys(cart).length) return;
-  closeCart();
-  checkoutIdempotencyKey = checkoutIdempotencyKey || newIdempotencyKey();
-  $("#checkout-error").hidden = true;
-  renderCheckoutSummary();
-  $("#checkout-modal").classList.add("show");
-};
-
-$("#checkout-form").onsubmit = async e => {
-  e.preventDefault();
-  if (isSubmittingOrder) return;
-  isSubmittingOrder = true;
-
-  const errBox = $("#checkout-error");
-  errBox.hidden = true;
-  const submitBtn = $("#checkout-submit");
-  submitBtn.disabled = true;
-  submitBtn.textContent = lang === "ta" ? "சமர்ப்பிக்கிறது..." : "Submitting...";
-
-  const f = new FormData(e.target);
-  const itemsPayload = Object.entries(cart)
-    .filter(([, q]) => q > 0)
-    .map(([key, qty]) => {
-      if (key.startsWith("bundle:")) {
-        return { type: "bundle", id: key.slice("bundle:".length), qty };
-      }
-      return { type: "book", id: key, qty };
-    });
-
-  try {
-    const res = await fetch("/api/orders", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        customer_name: f.get("customer"),
-        phone: f.get("phone"),
-        email: f.get("email"),
-        address: f.get("address"),
-        pincode: f.get("pincode"),
-        payment_method: "WHATSAPP",
-        idempotency_key: checkoutIdempotencyKey,
-        items: itemsPayload
-      })
-    });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.error || "Order failed");
-
-    const { order } = data;
-    cart = {};
-    checkoutIdempotencyKey = "";
-    saveCart();
-    e.target.reset();
-    $("#checkout-modal").classList.remove("show");
-    await loadCatalog(); // refresh live stock
-    showSuccessReceipt(order);
-  } catch (err) {
-    errBox.textContent = err.message;
-    errBox.hidden = false;
-  } finally {
-    isSubmittingOrder = false;
-    submitBtn.disabled = false;
-    submitBtn.textContent = t("chkSubmit");
-  }
-};
-
-$("#order-wa").onclick = e => {
-  e.preventDefault();
-  const url = $("#order-wa").href;
-  try {
-    const popup = window.open(url, "_blank", "noopener,noreferrer");
-    if (!popup || popup.closed || typeof popup.closed === "undefined") {
-      $("#wa-fallback-msg").textContent = lang === "ta"
-        ? `WhatsApp-ஐத் தானாகத் திறக்க முடியவில்லை. கீழே உள்ள ஆர்டர் விவரங்களை நகலெடுத்து +91 82201 93588 எண்ணுக்கு அனுப்பவும்.`
-        : `Could not open WhatsApp automatically (popup may be blocked or WhatsApp is unavailable on this device). Copy your order details below and send them to +91 82201 93588.`;
-      $("#wa-fallback").hidden = false;
-    }
-  } catch {
-    $("#wa-fallback-msg").textContent = `Could not open WhatsApp automatically. Copy your order details below and send them to +91 82201 93588.`;
-    $("#wa-fallback").hidden = false;
-  }
-};
-
-$("#wa-help-toggle").onclick = () => {
-  $("#wa-fallback").hidden = !$("#wa-fallback").hidden;
-};
-
-$("#wa-copy-btn").onclick = async () => {
-  const txt = $("#wa-fallback-text").value || currentWaMessage;
-  try {
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      await navigator.clipboard.writeText(txt);
-    } else {
-      $("#wa-fallback-text").select();
-      document.execCommand("copy");
-    }
-    $("#wa-copy-btn").textContent = lang === "ta" ? "நகலெடுக்கப்பட்டது ✓" : "Copied! Send on WhatsApp to +91 82201 93588";
-  } catch {
-    $("#wa-fallback-text").select();
-  }
-};
-
-$("#print-receipt").onclick = () => window.print();
-
-// Order tracking
-$("#track-open").onclick = () => {
-  $("#nav").classList.remove("open");
-  $("#track-error").hidden = true;
-  $("#track-modal").classList.add("show");
-};
-
-$("#track-form").onsubmit = async e => {
-  e.preventDefault();
-  const f = new FormData(e.target);
-  const errEl = $("#track-error");
-  const resEl = $("#track-result");
-  errEl.hidden = true;
-  resEl.hidden = true;
-
-  try {
-    const q = new URLSearchParams({
-      ref: String(f.get("ref") || "").trim(),
-      phone: String(f.get("phone") || "").trim()
-    });
-    const res = await fetch(`/api/orders/track?${q.toString()}`);
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.error || "Order not found");
-
-    const o = data.order;
-    const steps = ["PLACED", "CONFIRMED", "PACKED", "SHIPPED", "DELIVERED"];
-    const activeIdx = steps.indexOf(o.order_status);
-    const isCancelled = o.order_status === "CANCELLED";
-
-    const stepsHtml = isCancelled
-      ? `<div class="track-step cancelled" style="grid-column:span 5">CANCELLED</div>`
-      : steps.map((s, idx) => `<div class="track-step${idx <= activeIdx ? " done" : ""}">${s}</div>`).join("");
-
-    const itemsHtml = o.items.map(it => `${it.title_ta} × ${it.qty}`).join(", ");
-    const eventsHtml = o.events.map(ev => `<li><b>${ev.status}</b> — ${ev.note} <small>(${ev.created_at})</small></li>`).join("");
-
-    resEl.innerHTML = `
-      <div class="track-steps">${stepsHtml}</div>
-      <div class="track-box">
-        <div><b>Order Ref:</b> ${o.order_ref} · <b>Channel:</b> ${formatOrderMethod(o.payment_method)} (${formatPaymentStatus(o.payment_status)})</div>
-        <div><b>Items:</b> ${itemsHtml} · <b>Total:</b> ${money(o.total)}</div>
-        ${o.tracking_number ? `<div><b>Courier:</b> ${o.courier_name || "India Post / Courier"} · <b>Tracking #:</b> ${o.tracking_number}</div>` : ""}
-        <ul class="track-events">${eventsHtml}</ul>
-      </div>
-    `;
-    resEl.hidden = false;
-  } catch (err) {
-    errEl.textContent = err.message;
-    errEl.hidden = false;
-  }
-};
-
 // Contact inquiry
 $("#contact-form").onsubmit = async e => {
   e.preventDefault();
@@ -980,28 +457,18 @@ $("#contact-form").onsubmit = async e => {
     fb.hidden = false;
     $("#mailto-fallback").href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("Yali Comics Series Enquiry")}&body=${encodeURIComponent(`Name: ${payload.name}\nEmail: ${payload.email}\n\n${payload.message}`)}`;
     e.target.reset();
-  } catch (err) {
+  } catch {
     location.href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("Yali Comics Series Enquiry")}&body=${encodeURIComponent(`Name: ${payload.name}\nEmail: ${payload.email}\n\n${payload.message}`)}`;
   }
 };
 
-// Modal & drawer listeners
-$("#cart-open").onclick = openCart;
-$("#cart-close").onclick = closeCart;
-$("#shade").onclick = closeCart;
-
-["details", "preview", "art", "checkout", "track"].forEach(name => {
+["details", "preview"].forEach(name => {
   const modal = $(`#${name}-modal`);
   $(`#${name}-close`).onclick = () => modal.classList.remove("show");
   modal.onclick = e => {
     if (e.target === modal) modal.classList.remove("show");
   };
 });
-$("#success-close").onclick = () => $("#success-modal").classList.remove("show");
-$("#success-close-x").onclick = () => $("#success-modal").classList.remove("show");
-$("#success-modal").onclick = e => {
-  if (e.target === $("#success-modal")) $("#success-modal").classList.remove("show");
-};
 
 $("#lang-toggle").onclick = () => {
   lang = lang === "en" ? "ta" : "en";
@@ -1009,7 +476,6 @@ $("#lang-toggle").onclick = () => {
   applyTranslations();
   renderBundleBanner();
   renderBooks();
-  renderCart();
 };
 
 $(".hamb").onclick = () => $("#nav").classList.toggle("open");
@@ -1018,7 +484,5 @@ $("#nav").querySelectorAll("a").forEach(a => {
 });
 
 $("#year").textContent = new Date().getFullYear();
-$("#open-types-guide").onclick = openTypesGuide;
 applyTranslations();
-renderGallery();
 loadCatalog();

@@ -29,7 +29,7 @@
   <section id="login-view" class="login-card">
     <div class="kicker">PROTECTED SELLER PORTAL</div>
     <h1>Sign in to manage Yali</h1>
-    <p>Update order fulfillment, courier tracking numbers, book inventory, prices, and customer enquiries.</p>
+    <p>Update book inventory, prices, ISBNs, Cloudinary covers &amp; sample pages, and customer enquiries.</p>
     <form id="login-form">
       <label>Username<input name="username" autocomplete="username" required value="admin"></label>
       <label>Password<input name="password" type="password" autocomplete="current-password" required placeholder="Enter admin password"></label>
@@ -42,28 +42,11 @@
     <div class="kpi-grid" id="kpi-grid"></div>
 
     <div class="tabs">
-      <button class="tab active" data-tab="orders">Orders</button>
-      <button class="tab" data-tab="books">Books &amp; Stock</button>
+      <button class="tab active" data-tab="books">Books &amp; Stock</button>
       <button class="tab" data-tab="inquiries">Customer Enquiries</button>
     </div>
 
-    <div class="panel" id="tab-orders">
-      <div class="toolbar">
-        <input id="order-search" placeholder="Search by order ref, customer name, or mobile...">
-        <select id="order-filter">
-          <option value="ALL">All Statuses</option>
-          <option value="PLACED">PLACED</option>
-          <option value="CONFIRMED">CONFIRMED</option>
-          <option value="PACKED">PACKED</option>
-          <option value="SHIPPED">SHIPPED</option>
-          <option value="DELIVERED">DELIVERED</option>
-          <option value="CANCELLED">CANCELLED</option>
-        </select>
-      </div>
-      <div id="orders-list" class="orders-list"></div>
-    </div>
-
-    <div class="panel" id="tab-books" hidden>
+    <div class="panel" id="tab-books">
       <div id="cloudinary-banner" class="cloud-banner" hidden></div>
       <div id="books-list" class="books-list"></div>
 

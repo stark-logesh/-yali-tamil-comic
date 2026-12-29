@@ -5,7 +5,6 @@ const ALLOWED_MIME_TYPES = new Set(["image/jpeg", "image/jpg", "image/png", "ima
 const ALLOWED_EXT_RE = /\.(jpe?g|png|webp)$/i;
 
 let state = {
-  orders: [],
   books: [],
   inquiries: [],
   stats: {},
@@ -125,7 +124,6 @@ async function loadDashboard() {
   if (res.status === 401) return showLogin();
   state = await res.json();
   renderKPIs();
-  renderOrders();
   renderBooks();
   renderInquiries();
 }
@@ -133,109 +131,13 @@ async function loadDashboard() {
 function renderKPIs() {
   const s = state.stats || {};
   $("#kpi-grid").innerHTML = `
-    <div class="kpi"><small>TOTAL ORDERS</small><b>${s.totalOrders || 0}</b></div>
-    <div class="kpi"><small>PENDING FULFILLMENT</small><b>${s.pendingOrders || 0}</b></div>
-    <div class="kpi"><small>GROSS ORDER VALUE</small><b>${money(s.grossRevenue)}</b></div>
-    <div class="kpi"><small>CONFIRMED PAID</small><b>${money(s.paidRevenue)}</b></div>
+    <div class="kpi"><small>TOTAL BOOKS</small><b>${s.totalBooks || 0}</b></div>
+    <div class="kpi"><small>AVAILABLE TITLES</small><b>${s.availableBooks || 0}</b></div>
     <div class="kpi"><small>LOW STOCK BOOKS</small><b>${s.lowStockCount || 0}</b></div>
+    <div class="kpi"><small>TOTAL STOCK UNITS</small><b>${s.totalStockUnits || 0}</b></div>
+    <div class="kpi"><small>CUSTOMER ENQUIRIES</small><b>${s.totalInquiries || 0}</b></div>
     <div class="kpi"><small>NEW ENQUIRIES</small><b>${s.newInquiries || 0}</b></div>
   `;
-}
-
-function renderOrders() {
-  const q = ($("#order-search").value || "").trim().toLowerCase();
-  const statusFilter = $("#order-filter").value;
-  const filtered = (state.orders || []).filter(o => {
-    if (statusFilter !== "ALL" && o.order_status !== statusFilter) return false;
-    if (!q) return true;
-    return (
-      o.order_ref.toLowerCase().includes(q) ||
-      o.customer_name.toLowerCase().includes(q) ||
-      o.phone.includes(q)
-    );
-  });
-
-  if (!filtered.length) {
-    $("#orders-list").innerHTML = `<div class="order-card">No matching orders found.</div>`;
-    return;
-  }
-
-  $("#orders-list").innerHTML = filtered.map(o => {
-    const itemsStr = (o.items || []).map(it => `${escapeHtml(it.title_ta)} × ${it.qty}`).join(", ");
-    const orderStatuses = ["PLACED", "CONFIRMED", "PACKED", "SHIPPED", "DELIVERED", "CANCELLED"];
-    const basePayStatuses = ["AWAITING_CONFIRMATION", "PAID", "FAILED", "REFUNDED"];
-    const payStatuses = basePayStatuses.includes(o.payment_status)
-      ? basePayStatuses
-      : [o.payment_status, ...basePayStatuses];
-    return `
-      <div class="order-card" data-order-id="${o.id}">
-        <div class="order-head">
-          <div>
-            <span class="order-ref">${escapeHtml(o.order_ref)}</span>
-            <small> · ${escapeHtml(o.created_at)}</small>
-          </div>
-          <div class="badges">
-            <span class="badge ${o.order_status}">${o.order_status}</span>
-            <span class="badge ${o.payment_status}">${o.payment_method} · ${o.payment_status}</span>
-            <span class="badge">${money(o.total)}</span>
-          </div>
-        </div>
-        <div class="order-body">
-          <div class="order-meta">
-            <div><b>Customer:</b> ${escapeHtml(o.customer_name)} (${escapeHtml(o.phone)})</div>
-            <div><b>Address:</b> ${escapeHtml(o.address)}, PIN ${escapeHtml(o.pincode)}</div>
-            <div><b>Items:</b> ${itemsStr}</div>
-            <div><b>Totals:</b> Subtotal ${money(o.subtotal)}${o.discount ? ` · Savings −${money(o.discount)}` : ""} · Shipping ${money(o.shipping_fee)} · <b>${money(o.total)}</b></div>
-            ${o.razorpay_payment_id ? `<div><b>Razorpay Payment ID:</b> ${escapeHtml(o.razorpay_payment_id)}</div>` : ""}
-          </div>
-          <div class="order-controls">
-            <label>Order Status
-              <select class="ord-status">
-                ${orderStatuses.map(st => `<option value="${st}" ${o.order_status === st ? "selected" : ""}>${st}</option>`).join("")}
-              </select>
-            </label>
-            <label>Payment Status
-              <select class="pay-status">
-                ${payStatuses.map(st => `<option value="${st}" ${o.payment_status === st ? "selected" : ""}>${st}</option>`).join("")}
-              </select>
-            </label>
-            <label>Courier Name<input class="ord-courier" value="${escapeHtml(o.courier_name)}" placeholder="India Post / ST Courier"></label>
-            <label>Tracking Number<input class="ord-track" value="${escapeHtml(o.tracking_number)}" placeholder="AWB / Consignment #"></label>
-            <button type="button" class="btn gold full-span save-order-btn">Save Order Update</button>
-          </div>
-        </div>
-      </div>
-    `;
-  }).join("");
-
-  document.querySelectorAll(".save-order-btn").forEach(btn => {
-    btn.onclick = async () => {
-      const card = btn.closest(".order-card");
-      const id = card.dataset.orderId;
-      btn.disabled = true;
-      btn.textContent = "Saving...";
-      try {
-        const res = await fetch(`/api/admin/orders/${id}`, {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            order_status: card.querySelector(".ord-status").value,
-            payment_status: card.querySelector(".pay-status").value,
-            courier_name: card.querySelector(".ord-courier").value,
-            tracking_number: card.querySelector(".ord-track").value
-          })
-        });
-        if (!res.ok) {
-          const d = await res.json();
-          alert(d.error || "Update failed");
-        } else {
-          await loadDashboard();
-        }
-      } finally {
-        btn.disabled = false;
-      }
-    };
-  });
 }
 
 function renderCloudinaryBanner() {
@@ -760,15 +662,13 @@ $("#logout-btn").onclick = async () => {
 };
 
 $("#refresh-btn").onclick = loadDashboard;
-$("#order-search").oninput = renderOrders;
-$("#order-filter").onchange = renderOrders;
 
 document.querySelectorAll(".tab").forEach(tab => {
   tab.onclick = () => {
     document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
     tab.classList.add("active");
     const target = tab.dataset.tab;
-    ["orders", "books", "inquiries"].forEach(name => {
+    ["books", "inquiries"].forEach(name => {
       $(`#tab-${name}`).hidden = name !== target;
     });
   };

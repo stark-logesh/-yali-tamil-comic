@@ -67,40 +67,6 @@ function initDatabase(dbPath = process.env.DB_PATH || path.join(__dirname, "data
       active INTEGER NOT NULL DEFAULT 1
     );
 
-    CREATE TABLE IF NOT EXISTS orders (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      order_ref TEXT UNIQUE NOT NULL,
-      customer_name TEXT NOT NULL,
-      phone TEXT NOT NULL,
-      email TEXT NOT NULL DEFAULT '',
-      address TEXT NOT NULL,
-      pincode TEXT NOT NULL,
-      items_json TEXT NOT NULL,
-      subtotal INTEGER NOT NULL,
-      discount INTEGER NOT NULL DEFAULT 0,
-      shipping_fee INTEGER NOT NULL DEFAULT 0,
-      total INTEGER NOT NULL,
-      payment_method TEXT NOT NULL CHECK(payment_method IN ('WHATSAPP', 'COD', 'WHATSAPP_UPI', 'RAZORPAY')),
-      payment_status TEXT NOT NULL DEFAULT 'AWAITING_CONFIRMATION',
-      razorpay_order_id TEXT DEFAULT '',
-      razorpay_payment_id TEXT DEFAULT '',
-      order_status TEXT NOT NULL DEFAULT 'PLACED',
-      courier_name TEXT NOT NULL DEFAULT '',
-      tracking_number TEXT NOT NULL DEFAULT '',
-      notes TEXT NOT NULL DEFAULT '',
-      idempotency_key TEXT,
-      created_at TEXT NOT NULL DEFAULT (datetime('now')),
-      updated_at TEXT NOT NULL DEFAULT (datetime('now'))
-    );
-
-    CREATE TABLE IF NOT EXISTS order_events (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      order_id INTEGER NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
-      status TEXT NOT NULL,
-      note TEXT NOT NULL,
-      created_at TEXT NOT NULL DEFAULT (datetime('now'))
-    );
-
     CREATE TABLE IF NOT EXISTS inquiries (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       name TEXT NOT NULL,
@@ -119,81 +85,18 @@ function initDatabase(dbPath = process.env.DB_PATH || path.join(__dirname, "data
     );
   `);
 
-  migrateOrdersPaymentMethods(db);
   ensureColumns(db);
   seedInitialData(db);
   return db;
 }
 
 function ensureColumns(db) {
-  const orderCols = db.prepare("PRAGMA table_info(orders)").all().map(c => c.name);
-  if (!orderCols.includes("idempotency_key")) {
-    db.exec("ALTER TABLE orders ADD COLUMN idempotency_key TEXT");
-  }
-  db.exec("CREATE UNIQUE INDEX IF NOT EXISTS idx_orders_idempotency ON orders(idempotency_key) WHERE idempotency_key IS NOT NULL");
-
   const bookCols = db.prepare("PRAGMA table_info(books)").all().map(c => c.name);
   if (!bookCols.includes("original_price")) db.exec("ALTER TABLE books ADD COLUMN original_price INTEGER NOT NULL DEFAULT 0");
   if (!bookCols.includes("offer_badge")) db.exec("ALTER TABLE books ADD COLUMN offer_badge TEXT NOT NULL DEFAULT ''");
   if (!bookCols.includes("pages")) db.exec("ALTER TABLE books ADD COLUMN pages INTEGER NOT NULL DEFAULT 0");
   if (!bookCols.includes("coming_soon")) db.exec("ALTER TABLE books ADD COLUMN coming_soon INTEGER NOT NULL DEFAULT 0");
   if (!bookCols.includes("cover_public_id")) db.exec("ALTER TABLE books ADD COLUMN cover_public_id TEXT NOT NULL DEFAULT ''");
-}
-
-function migrateOrdersPaymentMethods(db) {
-  const row = db.prepare("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'orders'").get();
-  if (!row || !row.sql || row.sql.includes("'WHATSAPP'")) return;
-
-  db.exec("PRAGMA foreign_keys = OFF; BEGIN IMMEDIATE;");
-  try {
-    db.exec(`
-      CREATE TABLE orders_new (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        order_ref TEXT UNIQUE NOT NULL,
-        customer_name TEXT NOT NULL,
-        phone TEXT NOT NULL,
-        email TEXT NOT NULL DEFAULT '',
-        address TEXT NOT NULL,
-        pincode TEXT NOT NULL,
-        items_json TEXT NOT NULL,
-        subtotal INTEGER NOT NULL,
-        discount INTEGER NOT NULL DEFAULT 0,
-        shipping_fee INTEGER NOT NULL DEFAULT 0,
-        total INTEGER NOT NULL,
-        payment_method TEXT NOT NULL CHECK(payment_method IN ('WHATSAPP', 'COD', 'WHATSAPP_UPI', 'RAZORPAY')),
-        payment_status TEXT NOT NULL DEFAULT 'AWAITING_CONFIRMATION',
-        razorpay_order_id TEXT DEFAULT '',
-        razorpay_payment_id TEXT DEFAULT '',
-        order_status TEXT NOT NULL DEFAULT 'PLACED',
-        courier_name TEXT NOT NULL DEFAULT '',
-        tracking_number TEXT NOT NULL DEFAULT '',
-        notes TEXT NOT NULL DEFAULT '',
-        idempotency_key TEXT,
-        created_at TEXT NOT NULL DEFAULT (datetime('now')),
-        updated_at TEXT NOT NULL DEFAULT (datetime('now'))
-      );
-      INSERT INTO orders_new (
-        id, order_ref, customer_name, phone, email, address, pincode,
-        items_json, subtotal, discount, shipping_fee, total,
-        payment_method, payment_status, razorpay_order_id, razorpay_payment_id,
-        order_status, courier_name, tracking_number, notes, created_at, updated_at
-      )
-      SELECT
-        id, order_ref, customer_name, phone, email, address, pincode,
-        items_json, subtotal, discount, shipping_fee, total,
-        payment_method, payment_status, razorpay_order_id, razorpay_payment_id,
-        order_status, courier_name, tracking_number, notes, created_at, updated_at
-      FROM orders;
-      DROP TABLE orders;
-      ALTER TABLE orders_new RENAME TO orders;
-      COMMIT;
-    `);
-  } catch (err) {
-    try { db.exec("ROLLBACK;"); } catch {}
-    throw err;
-  } finally {
-    db.exec("PRAGMA foreign_keys = ON;");
-  }
 }
 
 function seedInitialData(db) {
@@ -365,7 +268,6 @@ function seedInitialData(db) {
       );
     }
 
-    // Remove legacy trilogy bundle if present and ensure the active 4-book reader set bundle exists
     db.prepare("DELETE FROM bundles WHERE id = 'yali-trilogy'").run();
     db.prepare(`
       INSERT INTO bundles (
@@ -384,9 +286,9 @@ function seedInitialData(db) {
       "yali-collection",
       "முழு YALI BOOKS தொகுப்பு (4 நூல்கள் + இலவச பரிசுகள்)",
       "Complete YALI BOOKS Set (All 4 Available Titles + Free Gifts)",
-      "SAVE ₹47 + FREE SHIPPING + FREE TOTE BAG & BOOKMARK",
-      "Collect யாளியின் யுகம், யாளியின் போர், KARUVATHA, and The Divine Doctor together for ₹599 (regularly ₹646) with complimentary delivery and free Tote Bag + Bookmark.",
-      "யாளியின் யுகம், யாளியின் போர், KARUVATHA மற்றும் The Divine Doctor ஆகிய 4 நூல்களையும் ₹599 சிறப்பு விலையில் இலவச டெலிவரி மற்றும் இலவச பை + புக்மார்க்குடன் பெறுங்கள்.",
+      "SAVE ₹47 + FREE TOTE BAG & BOOKMARK",
+      "Collect யாளியின் யுகம், யாளியின் போர், KARUVATHA, and The Divine Doctor together for ₹599 (regularly ₹646) with complimentary Tote Bag + Bookmark.",
+      "யாளியின் யுகம், யாளியின் போர், KARUVATHA மற்றும் The Divine Doctor ஆகிய 4 நூல்களையும் ₹599 சிறப்பு விலையில் இலவச பை + புக்மார்க்குடன் பெறுங்கள்.",
       JSON.stringify(["yali-01", "yali-02", "karuvatha", "divine-doctor"]),
       599
     );
