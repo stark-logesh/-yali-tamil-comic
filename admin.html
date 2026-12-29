@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>YALI Seller Admin | யாளியின் தொகுப்பு</title>
+<link rel="icon" type="image/png" href="assets/yali-logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=DM+Sans:wght@400;500;600;700&family=Noto+Serif+Tamil:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="seal"><img src="assets/yali-logo.png" alt="Yali"></span>
+    <div>
+      <b>YALI ADMIN</b>
+      <small>SELLER PORTAL · யாளியின் தொகுப்பு</small>
+    </div>
+  </div>
+  <div class="top-actions">
+    <a class="btn ghost" href="/">← Storefront</a>
+    <button class="btn ghost" id="refresh-btn" hidden>Refresh</button>
+    <button class="btn dark" id="logout-btn" hidden>Sign out</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <section id="login-view" class="login-card">
+    <div class="kicker">PROTECTED SELLER PORTAL</div>
+    <h1>Sign in to manage Yali</h1>
+    <p>Update order fulfillment, courier tracking numbers, book inventory, prices, and customer enquiries.</p>
+    <form id="login-form">
+      <label>Username<input name="username" autocomplete="username" required value="admin"></label>
+      <label>Password<input name="password" type="password" autocomplete="current-password" required placeholder="Enter admin password"></label>
+      <div class="err" id="login-err" hidden></div>
+      <button class="btn gold full">Sign in →</button>
+    </form>
+  </section>
+
+  <section id="dashboard-view" hidden>
+    <div class="kpi-grid" id="kpi-grid"></div>
+
+    <div class="tabs">
+      <button class="tab active" data-tab="orders">Orders</button>
+      <button class="tab" data-tab="books">Books &amp; Stock</button>
+      <button class="tab" data-tab="inquiries">Customer Enquiries</button>
+    </div>
+
+    <div class="panel" id="tab-orders">
+      <div class="toolbar">
+        <input id="order-search" placeholder="Search by order ref, customer name, or mobile...">
+        <select id="order-filter">
+          <option value="ALL">All Statuses</option>
+          <option value="PLACED">PLACED</option>
+          <option value="CONFIRMED">CONFIRMED</option>
+          <option value="PACKED">PACKED</option>
+          <option value="SHIPPED">SHIPPED</option>
+          <option value="DELIVERED">DELIVERED</option>
+          <option value="CANCELLED">CANCELLED</option>
+        </select>
+      </div>
+      <div id="orders-list" class="orders-list"></div>
+    </div>
+
+    <div class="panel" id="tab-books" hidden>
+      <div id="books-list" class="books-list"></div>
+
+      <form id="new-book-form" class="new-book-card">
+        <h3>Add New Yali Volume</h3>
+        <div class="form-grid">
+          <label>Book ID (slug)<input name="id" placeholder="yali-04" required></label>
+          <label>Tag<input name="tag" placeholder="BOOK 04" required></label>
+          <label>Tamil Title<input name="title_ta" placeholder="யாளியின்..." required></label>
+          <label>English Title<input name="title_en" placeholder="Yaliyin..." required></label>
+          <label>Price (₹)<input name="price" type="number" min="1" value="169" required></label>
+          <label>Initial Stock<input name="stock" type="number" min="0" value="25" required></label>
+          <label>ISBN<input name="isbn" value="To be announced"></label>
+          <label>Cover Image Path<input name="cover_url" value="assets/book-1-yaliyin-yugam.png"></label>
+        </div>
+        <label>English Description<textarea name="description_en" rows="2"></textarea></label>
+        <div class="err" id="new-book-err" hidden></div>
+        <button class="btn gold">Add Book to Storefront +</button>
+      </form>
+    </div>
+
+    <div class="panel" id="tab-inquiries" hidden>
+      <div id="inquiries-list" class="inquiries-list"></div>
+    </div>
+  </section>
+</main>
+
+<script src="admin.js"></script>
+</body>
+</html>

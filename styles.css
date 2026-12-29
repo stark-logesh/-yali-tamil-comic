@@ -1,0 +1,287 @@
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:#f4ead8;color:#2c1a12;font-family:"DM Sans",sans-serif}
+a{color:inherit;text-decoration:none}
+
+.topline{background:#25150f;color:#e7c68e;text-align:center;padding:9px 14px;font-size:9px;letter-spacing:2px;line-height:1.5}
+.header{height:82px;padding:0 6vw;display:flex;align-items:center;justify-content:space-between;background:#f8efdf;position:sticky;top:0;z-index:8;border-bottom:1px solid #d9c4a2}
+.brand{display:flex;align-items:center;gap:12px}
+.seal{width:46px;height:46px;border:1px solid #bd8b4e;border-radius:50%;background:#f7efe0;display:grid;place-items:center;overflow:hidden;padding:3px;flex-shrink:0}
+.seal img{width:100%;height:100%;object-fit:contain;transform:scale(1.35)}
+.brand b{font:700 22px Cinzel;letter-spacing:3px;display:block;line-height:1.05}
+.brand small{display:block;font-size:8px;letter-spacing:1.8px;color:#8a6747}
+.header nav{display:flex;align-items:center;gap:20px;font-size:12px;font-weight:600}
+.header nav a:hover,.nav-link-btn:hover{color:#9a4b27}
+.nav-link-btn{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer}
+.lang-toggle{background:#efe1c8;border:1px solid #c9a774;color:#4a2b1c;padding:7px 11px;font:700 11px "Noto Serif Tamil","DM Sans",sans-serif;cursor:pointer}
+.lang-toggle:hover{background:#e4cfa8}
+.cart-open{background:#6e3020;color:#f7e6c6;border:0;padding:11px 16px;font:600 11px "DM Sans";cursor:pointer}
+.cart-open span#cart-count{background:#e5bc79;color:#2d1a11;padding:2px 7px;border-radius:50%;margin-left:5px}
+.hamb{display:none;background:none;border:0;font-size:24px;cursor:pointer;color:#2c1a12}
+
+.hero{min-height:640px;padding:70px 8vw 80px;display:grid;grid-template-columns:1.02fr .98fr;gap:40px;align-items:center;background:radial-gradient(ellipse at 76% 42%,#9b6036,#60351f 34%,#281710 74%);color:#f7e8cb;position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;inset:17px;border:1px solid #bd8b4e66;pointer-events:none}
+.hero-copy{z-index:1}
+.eyebrow,.kicker{font-size:10px;letter-spacing:2.4px;color:#c99554;font-weight:700}
+.hero h1{font:600 clamp(42px,5.2vw,74px)/1.05 Cinzel,"Noto Serif Tamil",serif;margin:22px 0 12px}
+.hero h1 em,h2 em{font-style:normal;color:#d6a35e}
+.tamil{font:500 18px "Noto Serif Tamil";color:#e8c78f;margin:0}
+.lead{max-width:470px;color:#dfd0b8;font-size:14px;line-height:1.85;margin:20px 0 18px}
+.hero-quote{margin:0 0 26px;padding:10px 15px;border-left:2px solid #d7a45f;background:#1a0d0855;font:italic 13px Cinzel,"Noto Serif Tamil",serif;color:#f4d7a0;max-width:450px}
+.actions{display:flex;align-items:center;gap:24px;flex-wrap:wrap}
+.btn{border:0;padding:13px 18px;font:700 11px "DM Sans","Noto Serif Tamil",sans-serif;letter-spacing:.4px;cursor:pointer;display:inline-flex;justify-content:center;align-items:center;gap:6px;transition:background .18s,transform .18s}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.gold{background:#d7a45f;color:#2c180f}
+.gold:hover:not(:disabled){background:#edc783}
+.ghost{background:transparent;border:1px solid #b58d5a;color:#4a2b1c}
+.ghost:hover:not(:disabled){background:#e7d5b6}
+.wa{background:#1f7a4c;color:#f6fbf7}
+.wa:hover:not(:disabled){background:#17613b}
+.under{font-size:12px;color:#f1d9b2}
+.hero-foot{margin-top:46px;font-size:9px;letter-spacing:2px;color:#c9a777}
+
+.hero-visual{position:relative;min-height:470px;display:grid;place-items:center;z-index:1}
+.sun{position:absolute;width:min(36vw,380px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#e9bd79,#bd7942 60%,#7a4028);box-shadow:0 0 90px #e7a65b55;opacity:.85}
+.hero-stage{position:relative;width:min(100%,520px);display:grid;place-items:center;padding-bottom:36px}
+.hero-backdrop{width:min(82%,380px);aspect-ratio:1;border-radius:50%;overflow:hidden;border:2px solid #d7a45f88;box-shadow:0 26px 50px #120805bb}
+.hero-backdrop img{width:100%;height:100%;object-fit:cover;display:block;filter:brightness(.9)}
+.hero-covers{position:absolute;bottom:14px;display:flex;align-items:flex-end;justify-content:center;gap:14px;width:100%}
+.hero-book{border:2px solid #e6c283;padding:0;background:#24140d;cursor:pointer;box-shadow:0 18px 34px #120704cc;overflow:hidden;transition:transform .22s,box-shadow .22s}
+.hero-book img{display:block;width:100%;height:100%;object-fit:cover}
+.hb-1{width:122px;aspect-ratio:2/3;transform:rotate(-6deg) translateY(8px)}
+.hb-2{width:142px;aspect-ratio:2/3;z-index:2;border-color:#f6d99e}
+.hb-3{width:122px;aspect-ratio:2/3;transform:rotate(6deg) translateY(8px)}
+.hero-book:hover{transform:translateY(-8px) scale(1.04);box-shadow:0 24px 40px #0d0502ee;z-index:4}
+.visual-caption{position:relative;text-align:center;text-shadow:0 2px 10px #000}
+.visual-caption b{font:26px "Noto Serif Tamil";color:#f1d09a;display:block}
+.visual-caption span{font-size:11px;color:#ead6b9;letter-spacing:.5px}
+
+.section{padding:88px 8vw}
+.intro{background:#f4ead8}
+.intro-grid{display:grid;grid-template-columns:1.05fr 1fr;gap:8%;margin:22px 0 52px;align-items:start}
+.section h2{font:600 clamp(30px,3.6vw,50px)/1.18 Cinzel,"Noto Serif Tamil",serif;margin:14px 0;color:#392117}
+.intro-grid p,.contact p{font-size:14px;line-height:1.88;color:#72553d}
+.dark{color:#94512e!important}
+.emblem-card{margin-top:24px;display:inline-flex;align-items:center;gap:14px;padding:10px 16px 10px 10px;background:#fbf4e6;border:1px solid #d5ba8e}
+.emblem-card img{width:76px;height:44px;object-fit:contain;background:#f7efe0}
+.emblem-card b{display:block;font-size:10px;letter-spacing:1.8px;color:#8a4826}
+.emblem-card span{font-size:12px;color:#624833}
+.pillars{display:grid;grid-template-columns:repeat(3,1fr);gap:32px}
+.pillars article{border-top:1px solid #c9ad84;padding-top:17px}
+.pillars b{font-size:9px;color:#9b552f;letter-spacing:2px}
+.pillars h3{font:600 20px Cinzel,"Noto Serif Tamil",serif;margin:10px 0 8px}
+.pillars p{font-size:13px;line-height:1.8;color:#80674e}
+
+.books{background:#2b1912;color:#f3e4c9}
+.section-head{display:flex;align-items:end;justify-content:space-between;gap:30px;margin-bottom:34px}
+.section-head h2{color:#f3e4c9}
+.section-head p{max-width:360px;color:#cbb69a;font-size:13px;line-height:1.8;margin:0}
+
+.bundle-card{background:linear-gradient(125deg,#3e2217,#21120c);border:1px solid #d7a45f;padding:24px;margin-bottom:28px;display:grid;grid-template-columns:auto 1fr auto;gap:24px;align-items:center}
+.bundle-thumbs{display:flex;align-items:center}
+.bundle-thumbs img{width:62px;aspect-ratio:2/3;object-fit:cover;border:1px solid #e6c283;box-shadow:0 8px 18px #0008;margin-left:-14px}
+.bundle-thumbs img:first-child{margin-left:0}
+.bundle-badge{display:inline-block;background:#d7a45f;color:#281710;padding:4px 10px;font-size:9px;font-weight:800;letter-spacing:1.6px;margin-bottom:8px}
+.bundle-info h3{margin:0 0 6px;font:700 21px "Noto Serif Tamil",Cinzel;color:#f7e5c3}
+.bundle-info p{margin:0;font-size:13px;color:#d8c4a6;line-height:1.7;max-width:600px}
+.bundle-cta{text-align:right;display:grid;gap:10px;justify-items:end}
+.bundle-pricing{display:flex;align-items:baseline;gap:10px}
+.bundle-pricing s{color:#a88f70;font-size:15px}
+.bundle-pricing b{color:#f3cc86;font-size:26px}
+
+.book-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.book-card{background:#f2e6d1;color:#321e14;padding:14px;display:flex;flex-direction:column;border:1px solid #c9a774}
+.book-cover{aspect-ratio:2/3;position:relative;overflow:hidden;background:#22130d;border:1px solid #b78c56;cursor:pointer}
+.book-cover img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .3s}
+.book-card:hover .book-cover img{transform:scale(1.03)}
+.book-tag{position:absolute;top:12px;left:12px;background:#24140de6;color:#f3d296;padding:5px 10px;font:600 10px Cinzel;letter-spacing:2px;border:1px solid #c99857}
+.stock-badge{position:absolute;top:12px;right:12px;padding:4px 9px;font-size:10px;font-weight:700;background:#1f7a4ce6;color:#fff}
+.stock-badge.low{background:#b85b1ae6}
+.stock-badge.out{background:#8b1e1ee6}
+.book-info{padding:16px 4px 4px;display:flex;flex-direction:column;flex:1}
+.book-info h3{font:700 21px "Noto Serif Tamil",Cinzel;margin:0 0 3px;color:#2c180f}
+.book-sub{font:600 12px Cinzel;color:#87512f;letter-spacing:.8px;margin-bottom:8px}
+.book-desc-short{font-size:12px;line-height:1.65;color:#624a35;margin:0 0 10px}
+.book-specs{font-size:11px;color:#745940;margin:0 0 12px}
+.book-meta{display:flex;align-items:baseline;justify-content:space-between;margin:auto 0 14px;padding-top:10px;border-top:1px solid #dbc6a4}
+.price{font-size:21px;font-weight:700;color:#813d24}
+.book-meta small{font-size:11px;color:#755b43}
+.book-actions{display:grid;gap:8px}
+.book-actions-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.note{font-size:11px;color:#cbb394;margin-top:24px}
+.note a{color:#f0ca86;text-decoration:underline}
+
+.gallery{background:#ecdfc7}
+.gallery-head{margin-bottom:32px}
+.gallery-head h2{color:#392117}
+.gallery-head p{color:#6f553f}
+.gallery-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.art-card{position:relative;aspect-ratio:4/3;overflow:hidden;border:1px solid #b58a56;background:#2a1710;cursor:pointer;padding:0;text-align:left}
+.art-card.tall{aspect-ratio:auto;grid-row:span 2}
+.art-card img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .3s}
+.art-card:hover img{transform:scale(1.05)}
+.art-overlay{position:absolute;inset:auto 0 0 0;padding:28px 14px 12px;background:linear-gradient(transparent,#170c08e8);color:#f7e5c3}
+.art-overlay small{display:block;font-size:8px;letter-spacing:2px;color:#d8a863;font-weight:700}
+.art-overlay b{display:block;font:600 13px Cinzel;margin-top:3px}
+
+.contact{display:grid;grid-template-columns:1fr 1fr;gap:8%;background:#dfc8a3;align-items:start}
+.contact-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:22px 0}
+.contact-chip{background:#f7eddc;border:1px solid #c6a87b;padding:12px 14px;display:grid;gap:4px;transition:transform .16s,border-color .16s}
+.contact-chip:hover{transform:translateY(-2px);border-color:#8a4927}
+.contact-chip small{font-size:9px;letter-spacing:1.8px;color:#8e512e;font-weight:700}
+.contact-chip b{font-size:13px;color:#2c180f;word-break:break-word}
+.wa-chip{background:#eef7f1;border-color:#8fc1a3}
+.wa-chip small,.wa-chip b{color:#175a37}
+.contact form{display:grid;gap:13px}
+.contact label{display:grid;gap:6px;font-size:11px;font-weight:700;color:#6c4932}
+.contact input,.contact textarea,.modal input,.modal textarea,.modal select{width:100%;padding:12px;border:1px solid #cdb58f;background:#fbf5e9;font:13px "DM Sans";color:#392117}
+.contact small,.modal small{font-size:10px;color:#81684f;line-height:1.6}
+.text-link{color:#7f3b1e;text-decoration:underline}
+.inquiry-feedback{padding:10px 12px;background:#e4f3ea;border:1px solid #8fc1a3;color:#155233;font-size:12px;font-weight:600}
+.form-error{padding:10px 12px;background:#fae6e6;border:1px solid #d48989;color:#842020;font-size:12px;font-weight:600}
+
+footer{padding:27px 8vw;background:#25150f;color:#d9bd91;display:flex;align-items:center;justify-content:space-between;gap:20px}
+footer p{font:italic 12px Cinzel,"Noto Serif Tamil",serif;margin:0}
+.footer-meta{font-size:10px;letter-spacing:1px}
+.footer-admin{color:#f1cf92;text-decoration:underline;margin-left:4px}
+
+.shade{position:fixed;inset:0;background:#130a08a8;z-index:20;display:none}
+.shade.show{display:block}
+.drawer{position:fixed;right:0;top:0;bottom:0;width:min(440px,95vw);background:#f7eddd;z-index:21;padding:24px;transform:translateX(105%);transition:.25s;overflow:auto;display:flex;flex-direction:column}
+.drawer.show{transform:translateX(0)}
+.drawer-head{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #d5bd96;padding-bottom:10px}
+.drawer-head h2,.modal h2{font:600 24px Cinzel,"Noto Serif Tamil",serif;margin:0}
+.drawer-head button,.modal-x{border:0;background:none;font-size:28px;cursor:pointer;color:#3b2418;line-height:1}
+.ship-meter{margin-top:12px;padding:10px 12px;background:#efe2cb;border:1px solid #d6bc91;font-size:11px;color:#4f3220}
+.ship-bar{height:6px;background:#dac5a1;margin-top:7px;overflow:hidden}
+.ship-bar span{display:block;height:100%;background:#1f7a4c;transition:width .25s}
+#cart-items{flex:1}
+.cart-row{display:grid;grid-template-columns:52px 1fr auto;gap:12px;align-items:center;padding:14px 0;border-bottom:1px solid #dfc9a6}
+.cart-thumb{width:52px;height:76px;object-fit:cover;border:1px solid #c3a16e}
+.cart-row small{display:block;color:#80674e;margin-top:4px}
+.qty{display:flex;align-items:center;gap:8px}
+.qty button{border:1px solid #c5a77a;background:transparent;padding:4px 9px;cursor:pointer}
+.cart-summary{border-top:1px solid #d5bd96;padding-top:12px}
+.sum-row{display:flex;justify-content:space-between;font-size:12px;color:#6c4e38;margin-bottom:6px}
+.sum-row.discount{color:#1b6d42;font-weight:700}
+.cart-total{display:flex;justify-content:space-between;padding:10px 0 14px;font-size:16px;border-top:1px dashed #d5bd96;margin-top:6px}
+.full{width:100%}
+.cart-wa{margin-top:9px}
+.cart-wa.disabled{opacity:.45;pointer-events:none}
+.tiny{font-size:10px;color:#81684f;line-height:1.6}
+
+.modal{position:fixed;inset:0;background:#130a08aa;z-index:30;display:none;place-items:center;padding:15px}
+.modal.show{display:grid}
+.modal-card{background:#f7eddd;width:min(540px,100%);max-height:92vh;overflow:auto;padding:28px;position:relative;border:1px solid #c6a575}
+.modal-x{position:absolute;right:16px;top:12px}
+.modal-card form{display:grid;gap:12px;margin-top:14px}
+.modal-card label{font-size:11px;font-weight:700;display:grid;gap:6px}
+
+.details-card{width:min(760px,100%)}
+.details-layout{display:grid;grid-template-columns:250px 1fr;gap:26px;align-items:start}
+.details-cover-wrap{border:1px solid #b88c55;background:#24140d}
+.details-cover-wrap img{width:100%;display:block;aspect-ratio:2/3;object-fit:cover}
+.details-body h2{margin:8px 0 4px;font:700 26px "Noto Serif Tamil",Cinzel;color:#2e1a11}
+.detail-subtitle{margin:0 0 8px;font:600 13px Cinzel;color:#87512f}
+.detail-desc{font-size:13px;line-height:1.7;color:#5e4532;margin:0 0 12px}
+.detail-price-row{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+.detail-price{font-size:24px;font-weight:700;color:#813d24}
+.stock-pill{padding:4px 10px;font-size:11px;font-weight:700;background:#e4f2ea;color:#175c38;border:1px solid #96c7ab}
+.stock-pill.out{background:#fae5e5;color:#842020;border-color:#d89c9c}
+.detail-specs{margin:0 0 18px;border-top:1px solid #dcc5a1}
+.detail-specs div{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #dcc5a1;font-size:13px}
+.detail-specs dt{font-weight:700;color:#6c4932}
+.detail-specs dd{margin:0;color:#2c180f;font-weight:600}
+.detail-actions{display:grid;gap:9px}
+
+.preview-card{width:min(780px,100%);padding:22px}
+.preview-head{display:flex;justify-content:space-between;align-items:end;padding-right:34px;margin-bottom:14px}
+.preview-head h2{font-size:22px}
+.preview-counter{font:700 12px Cinzel;color:#7f4524}
+.preview-stage{position:relative;background:#1e110c;display:grid;place-items:center;min-height:360px}
+.preview-stage img{width:100%;max-height:58vh;object-fit:contain;display:block}
+.preview-nav{position:absolute;top:50%;transform:translateY(-50%);width:42px;height:42px;border:1px solid #d7a45f;background:#24140de0;color:#f7e2bc;font-size:24px;cursor:pointer;display:grid;place-items:center}
+.preview-nav.prev{left:10px}
+.preview-nav.next{right:10px}
+.preview-caption{padding-top:14px;text-align:center}
+.preview-caption h3{margin:0 0 5px;font:600 17px Cinzel,"Noto Serif Tamil",serif;color:#331e13}
+.preview-caption p{margin:0 0 12px;font-size:13px;color:#694d38}
+.preview-dots{display:flex;justify-content:center;gap:8px}
+.preview-dots button{width:10px;height:10px;border-radius:50%;border:0;background:#cbb188;cursor:pointer;padding:0}
+.preview-dots button.active{background:#823d23;transform:scale(1.25)}
+
+.art-modal-card{width:min(780px,100%);padding:18px}
+.art-modal-card img{width:100%;max-height:72vh;object-fit:contain;display:block;background:#1e110c}
+.art-modal-caption{padding-top:12px}
+.art-modal-caption h3{margin:4px 0 0;font:600 18px Cinzel;color:#2f1c13}
+
+.checkout-summary{background:#efe1ca;border:1px solid #d1b689;padding:12px 14px;margin-top:12px;font-size:12px}
+.checkout-summary .items-review{border-bottom:1px dashed #c7a978;padding-bottom:6px;margin-bottom:8px}
+.checkout-summary .row{display:flex;justify-content:space-between;gap:10px;margin-bottom:4px}
+.checkout-summary .row.total{border-top:1px solid #c7a978;padding-top:6px;margin-top:6px;font-weight:700;font-size:14px}
+
+.text-link-btn{background:none;border:0;color:#7f3b1e;text-decoration:underline;font:600 11px "DM Sans";cursor:pointer;padding:4px 0}
+.wa-fallback{text-align:left;background:#fff8eb;border:1px solid #d5a147;padding:12px;display:grid;gap:8px;font-size:12px;color:#5a3714}
+.wa-fallback p{margin:0;line-height:1.5}
+.wa-fallback textarea{font-size:11px;line-height:1.45;resize:vertical}
+
+.success-card{text-align:center}
+.success-icon{width:50px;height:50px;border-radius:50%;background:#d9bd8d;display:grid;place-items:center;margin:0 auto 10px;font-size:25px}
+.order-ref-badge{display:inline-block;background:#2b1912;color:#f3d296;padding:6px 14px;font:700 13px Cinzel;letter-spacing:1.4px;margin:6px 0 8px}
+.awaiting-pill{display:inline-block;margin:0 0 14px;padding:6px 12px;background:#fff3d6;border:1px solid #d5a147;color:#7a4b0b;font-size:11px;font-weight:700}
+.receipt-box{text-align:left;background:#fbf5e9;border:1px solid #d3b88d;padding:14px;font-size:12px;margin-bottom:16px;line-height:1.7}
+.receipt-box .r-row{display:flex;justify-content:space-between;border-bottom:1px dashed #dfc8a4;padding:4px 0}
+.receipt-box .r-row.total{border-bottom:0;font-weight:700;font-size:14px;padding-top:8px}
+.success-actions{display:grid;gap:9px}
+
+.track-card{width:min(640px,100%)}
+.track-form{display:grid!important;grid-template-columns:1.3fr 1fr auto;gap:8px!important;margin:14px 0!important}
+.track-steps{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:16px 0}
+.track-step{padding:8px 4px;text-align:center;font-size:10px;font-weight:700;background:#ece0ca;border:1px solid #d3b88e;color:#7a6049}
+.track-step.done{background:#1f7a4c;color:#fff;border-color:#1f7a4c}
+.track-step.cancelled{background:#8b1e1e;color:#fff;border-color:#8b1e1e}
+.track-box{background:#fbf5e9;border:1px solid #d3b88d;padding:14px;font-size:12px;line-height:1.65}
+.track-events{margin:12px 0 0;padding-left:18px}
+.track-events li{margin-bottom:6px}
+
+@media(max-width:980px){
+  .hero{grid-template-columns:1fr;padding:48px 7vw 64px}
+  .hero-visual{min-height:390px;grid-row:1}
+  .hero-copy{grid-row:2}
+  .bundle-card{grid-template-columns:1fr;text-align:left}
+  .bundle-cta{justify-items:start;text-align:left}
+  .gallery-grid{grid-template-columns:repeat(2,1fr)}
+  .art-card.tall{grid-row:auto;aspect-ratio:4/3}
+}
+
+@media(max-width:860px){
+  .header{height:70px;padding:0 5vw}
+  .hamb{display:block}
+  .header nav{display:none;position:absolute;top:70px;left:0;right:0;background:#f8efdf;padding:18px 7vw;flex-direction:column;align-items:stretch;gap:10px;border-bottom:1px solid #d9c4a2}
+  .header nav.open{display:flex}
+  .header nav.open .nav-link-btn{text-align:left;padding:6px 0}
+  .section{padding:68px 7vw}
+  .intro-grid,.contact,.details-layout{grid-template-columns:1fr;gap:22px}
+  .section-head{display:block}
+  .section-head p{margin-top:12px}
+  .book-grid{grid-template-columns:repeat(2,1fr)}
+  .pillars{grid-template-columns:1fr;gap:18px}
+  footer{flex-wrap:wrap}
+  footer p{order:3;width:100%}
+}
+
+@media(max-width:560px){
+  .hero h1{font-size:40px}
+  .hb-1,.hb-3{width:92px}
+  .hb-2{width:108px}
+  .book-grid,.gallery-grid,.track-form{grid-template-columns:1fr!important}
+  .track-steps{grid-template-columns:repeat(2,1fr)}
+  .details-cover-wrap{max-width:240px}
+}
+
+@media print{
+  body>*:not(#success-modal){display:none!important}
+  #success-modal{position:static;display:block!important;background:#fff;padding:0}
+  #success-modal .modal-card{border:0;box-shadow:none;width:100%;max-height:none}
+  #success-modal .modal-x,#success-modal .success-actions{display:none!important}
+}
