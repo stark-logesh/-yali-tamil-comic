@@ -369,3 +369,71 @@ test("Admin credentials stay synced when ADMIN_PASSWORD changes on existing DB",
   });
   assert.equal(newRes.status, 200);
 });
+
+test("Local .env populates empty Cloudinary env vars and initializes cloudinary.config", async t => {
+  const fs = require("node:fs");
+  const os = require("node:os");
+  const path = require("node:path");
+  const { v2: cloudinary } = require("cloudinary");
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "yali-env-cloud-"));
+  const envFile = path.join(tmpDir, ".env");
+
+  const prev = {
+    CLOUDINARY_CLOUD_NAME: process.env.CLOUDINARY_CLOUD_NAME,
+    CLOUDINARY_API_KEY: process.env.CLOUDINARY_API_KEY,
+    CLOUDINARY_API_SECRET: process.env.CLOUDINARY_API_SECRET
+  };
+
+  let server = null;
+  let app = null;
+
+  t.after(async () => {
+    if (server) {
+      server.closeAllConnections?.();
+      await new Promise(resolve => server.close(resolve));
+    }
+    app?.locals?.db?.close?.();
+    for (const [k, v] of Object.entries(prev)) {
+      if (v === undefined) delete process.env[k];
+      else process.env[k] = v;
+    }
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  });
+
+  process.env.CLOUDINARY_CLOUD_NAME = "";
+  process.env.CLOUDINARY_API_KEY = "";
+  process.env.CLOUDINARY_API_SECRET = "";
+  fs.writeFileSync(
+    envFile,
+    [
+      'CLOUDINARY_CLOUD_NAME="demo-cloud"',
+      "CLOUDINARY_API_KEY=1234567890",
+      "CLOUDINARY_API_SECRET=test-secret-value"
+    ].join("\n"),
+    "utf8"
+  );
+
+  app = createApp({ dbPath: ":memory:", envPath: envFile });
+  server = await new Promise(resolve => {
+    const s = app.listen(0, "127.0.0.1", () => resolve(s));
+  });
+  const base = `http://127.0.0.1:${server.address().port}`;
+
+  const cfg = cloudinary.config();
+  assert.equal(Boolean(cfg.cloud_name && cfg.api_key && cfg.api_secret), true);
+  assert.equal(cfg.secure, true);
+
+  const loginRes = await fetch(`${base}/api/admin/login`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      username: process.env.ADMIN_USERNAME || "admin",
+      password: process.env.ADMIN_PASSWORD || "yali-admin-2026"
+    })
+  });
+  assert.equal(loginRes.status, 200);
+  const cookie = loginRes.headers.get("set-cookie").split(";")[0];
+
+  const dash = await (await fetch(`${base}/api/admin/dashboard`, { headers: { Cookie: cookie } })).json();
+  assert.equal(dash.cloudinaryConfigured, true);
+});

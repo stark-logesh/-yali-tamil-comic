@@ -126,8 +126,13 @@ function createCloudinaryService(options = {}) {
     }
   }
 
+  if (isConfigured()) {
+    ensureConfigured();
+  }
+
   return {
     isConfigured,
+    ensureConfigured,
     uploadBuffer,
     destroyImage
   };

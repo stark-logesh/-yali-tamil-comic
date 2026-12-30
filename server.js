@@ -6,9 +6,33 @@ const multer = require("multer");
 const { initDatabase, verifyPassword } = require("./db");
 const { MAX_IMAGE_BYTES, validateImageFile, createCloudinaryService } = require("./cloudinaryUpload");
 
-if (typeof process.loadEnvFile === "function" && fs.existsSync(path.join(__dirname, ".env"))) {
-  process.loadEnvFile(path.join(__dirname, ".env"));
+const DEFAULT_ENV_PATH = path.join(__dirname, ".env");
+
+function loadLocalEnv(envPath = DEFAULT_ENV_PATH) {
+  if (!envPath || !fs.existsSync(envPath)) return;
+  const raw = fs.readFileSync(envPath, "utf8");
+  for (const line of raw.split(/\r?\n/)) {
+    const trimmed = line.trim();
+    if (!trimmed || trimmed.startsWith("#")) continue;
+    const normalized = trimmed.startsWith("export ") ? trimmed.slice(7).trim() : trimmed;
+    const eqIdx = normalized.indexOf("=");
+    if (eqIdx <= 0) continue;
+    const key = normalized.slice(0, eqIdx).trim();
+    if (!key) continue;
+    let val = normalized.slice(eqIdx + 1).trim();
+    if (
+      (val.startsWith('"') && val.endsWith('"') && val.length >= 2) ||
+      (val.startsWith("'") && val.endsWith("'") && val.length >= 2)
+    ) {
+      val = val.slice(1, -1);
+    }
+    if (process.env[key] === undefined || String(process.env[key]).trim() === "") {
+      process.env[key] = val;
+    }
+  }
 }
+
+loadLocalEnv();
 
 const COOKIE_NAME = "yali_admin_session";
 
@@ -100,6 +124,15 @@ function formatBundleRow(row, booksById) {
 }
 
 function createApp(options = {}) {
+  const envPath = options.envPath !== undefined ? options.envPath : DEFAULT_ENV_PATH;
+  const hasExplicitCloudinaryOptions =
+    options.cloudinaryCloudName !== undefined ||
+    options.cloudinaryApiKey !== undefined ||
+    options.cloudinaryApiSecret !== undefined;
+  if (!hasExplicitCloudinaryOptions) {
+    loadLocalEnv(envPath);
+  }
+
   const db = options.db || initDatabase(options.dbPath);
   const cloudinaryService = options.cloudinaryService || createCloudinaryService({
     cloudName: options.cloudinaryCloudName,
@@ -107,6 +140,17 @@ function createApp(options = {}) {
     apiSecret: options.cloudinaryApiSecret,
     mockClient: options.mockCloudinary
   });
+
+  function isCloudinaryConfigured() {
+    if (!cloudinaryService.isConfigured() && !hasExplicitCloudinaryOptions && !options.cloudinaryService) {
+      loadLocalEnv(envPath);
+    }
+    const ok = cloudinaryService.isConfigured();
+    if (ok && typeof cloudinaryService.ensureConfigured === "function") {
+      cloudinaryService.ensureConfigured();
+    }
+    return ok;
+  }
   const sessionSecret = options.sessionSecret || process.env.SESSION_SECRET || "yali-dev-session-secret-change-me";
 
   const upload = multer({
@@ -235,7 +279,7 @@ function createApp(options = {}) {
       newInquiries: inquiries.filter(i => i.status === "NEW").length
     };
 
-    res.json({ stats, books, inquiries, cloudinaryConfigured: cloudinaryService.isConfigured() });
+    res.json({ stats, books, inquiries, cloudinaryConfigured: isCloudinaryConfigured() });
   });
 
   app.post("/api/admin/books", requireAdmin, (req, res) => {
@@ -322,7 +366,7 @@ function createApp(options = {}) {
 
     try {
       validateImageFile(req.file);
-      if (!cloudinaryService.isConfigured()) {
+      if (!isCloudinaryConfigured()) {
         return res.status(503).json({
           error: "Cloudinary credentials are not configured. Set CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, and CLOUDINARY_API_SECRET."
         });
@@ -366,7 +410,7 @@ function createApp(options = {}) {
 
     try {
       for (const f of files) validateImageFile(f);
-      if (!cloudinaryService.isConfigured()) {
+      if (!isCloudinaryConfigured()) {
         return res.status(503).json({
           error: "Cloudinary credentials are not configured. Set CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, and CLOUDINARY_API_SECRET."
         });
@@ -436,7 +480,7 @@ function createApp(options = {}) {
 
     try {
       validateImageFile(req.file);
-      if (!cloudinaryService.isConfigured()) {
+      if (!isCloudinaryConfigured()) {
         return res.status(503).json({
           error: "Cloudinary credentials are not configured. Set CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, and CLOUDINARY_API_SECRET."
         });
