@@ -296,3 +296,76 @@ test("Cloudinary cover upload/replace/delete and sample upload/replace/reorder/d
   assert.equal(afterDelSample.sample_pages.length, initialSamplesCount + 1);
   assert.ok(destroyedIds.includes(pidToDel));
 });
+
+test("Admin credentials stay synced when ADMIN_PASSWORD changes on existing DB", async t => {
+  const fs = require("node:fs");
+  const os = require("node:os");
+  const path = require("node:path");
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "yali-admin-sync-"));
+  const dbPath = path.join(tmpDir, "test.db");
+  const prevUser = process.env.ADMIN_USERNAME;
+  const prevPass = process.env.ADMIN_PASSWORD;
+
+  let s1 = null;
+  let firstApp = null;
+  let s2 = null;
+  let secondApp = null;
+
+  t.after(async () => {
+    if (s1) {
+      s1.closeAllConnections?.();
+      await new Promise(resolve => s1.close(resolve));
+    }
+    firstApp?.locals?.db?.close?.();
+    if (s2) {
+      s2.closeAllConnections?.();
+      await new Promise(resolve => s2.close(resolve));
+    }
+    secondApp?.locals?.db?.close?.();
+    if (prevUser === undefined) delete process.env.ADMIN_USERNAME;
+    else process.env.ADMIN_USERNAME = prevUser;
+    if (prevPass === undefined) delete process.env.ADMIN_PASSWORD;
+    else process.env.ADMIN_PASSWORD = prevPass;
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  });
+
+  process.env.ADMIN_USERNAME = "admin";
+  process.env.ADMIN_PASSWORD = "initial-password-1";
+  firstApp = createApp({ dbPath });
+  s1 = await new Promise(resolve => {
+    const s = firstApp.listen(0, "127.0.0.1", () => resolve(s));
+  });
+  const b1 = `http://127.0.0.1:${s1.address().port}`;
+  const r1 = await fetch(`${b1}/api/admin/login`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ username: "admin", password: "initial-password-1" })
+  });
+  assert.equal(r1.status, 200);
+  s1.closeAllConnections?.();
+  await new Promise(resolve => s1.close(resolve));
+  s1 = null;
+  firstApp.locals.db.close();
+  firstApp = null;
+
+  process.env.ADMIN_PASSWORD = "updated-password-2";
+  secondApp = createApp({ dbPath });
+  s2 = await new Promise(resolve => {
+    const s = secondApp.listen(0, "127.0.0.1", () => resolve(s));
+  });
+  const b2 = `http://127.0.0.1:${s2.address().port}`;
+
+  const oldRes = await fetch(`${b2}/api/admin/login`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ username: "admin", password: "initial-password-1" })
+  });
+  assert.equal(oldRes.status, 401);
+
+  const newRes = await fetch(`${b2}/api/admin/login`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ username: "admin", password: "updated-password-2" })
+  });
+  assert.equal(newRes.status, 200);
+});

@@ -297,14 +297,28 @@ function seedInitialData(db) {
       .run(CATALOG_VERSION);
   }
 
+  const username = String(process.env.ADMIN_USERNAME || "admin").trim() || "admin";
+  const envPassword = process.env.ADMIN_PASSWORD;
   const adminCount = db.prepare("SELECT COUNT(*) AS c FROM admin_users").get().c;
   if (adminCount === 0) {
-    const username = process.env.ADMIN_USERNAME || "admin";
-    const password = process.env.ADMIN_PASSWORD || "yali-admin-2026";
+    const password = envPassword || "yali-admin-2026";
     db.prepare("INSERT INTO admin_users (username, password_hash) VALUES (?, ?)").run(
       username,
       hashPassword(password)
     );
+  } else if (typeof envPassword === "string" && envPassword.length > 0) {
+    const existing = db.prepare("SELECT id, password_hash FROM admin_users WHERE username = ?").get(username);
+    if (!existing) {
+      db.prepare("INSERT INTO admin_users (username, password_hash) VALUES (?, ?)").run(
+        username,
+        hashPassword(envPassword)
+      );
+    } else if (!verifyPassword(envPassword, existing.password_hash)) {
+      db.prepare("UPDATE admin_users SET password_hash = ? WHERE id = ?").run(
+        hashPassword(envPassword),
+        existing.id
+      );
+    }
   }
 }
 
