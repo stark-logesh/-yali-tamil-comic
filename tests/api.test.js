@@ -30,17 +30,23 @@ test("Storefront catalog, healthcheck, security whitelist, and removed website o
   assert.equal((await fetch(`${base}/api/orders/track?ref=X&phone=1234`)).status, 404);
   assert.equal((await fetch(`${base}/api/admin/orders/1`, { method: "PATCH" })).status, 404);
 
-  // Catalog returns all 5 books and bundle intact
+  // Catalog returns all 7 books and bundle intact
   const catRes = await fetch(`${base}/api/catalog`);
   assert.equal(catRes.status, 200);
   const cat = await catRes.json();
-  assert.equal(cat.books.length, 5);
+  assert.equal(cat.books.length, 7);
   assert.equal(cat.bundles.length, 1);
   assert.equal(cat.books.find(b => b.id === "yali-01").price, 149);
   assert.equal(cat.books.find(b => b.id === "yali-02").price, 169);
   assert.equal(cat.books.find(b => b.id === "karuvatha").price, 179);
-  assert.equal(cat.books.find(b => b.id === "divine-doctor").price, 149);
+  assert.equal(cat.books.find(b => b.id === "karuvatha").sample_pages.length, 4);
+  assert.equal(cat.books.find(b => b.id === "divine-doctor").price, 199);
+  assert.equal(cat.books.find(b => b.id === "divine-doctor").sample_pages.length, 4);
   assert.equal(cat.books.find(b => b.id === "yali-03").coming_soon, true);
+  assert.equal(cat.books.find(b => b.id === "joan").price, 199);
+  assert.equal(cat.books.find(b => b.id === "joan").sample_pages.length, 4);
+  assert.equal(cat.books.find(b => b.id === "queenofmadurai").price, 249);
+  assert.equal(cat.books.find(b => b.id === "queenofmadurai").sample_pages.length, 3);
 });
 
 test("Admin auth, Books & Stock management, book delete, and Customer Enquiries (no Orders)", async t => {
@@ -75,7 +81,7 @@ test("Admin auth, Books & Stock management, book delete, and Customer Enquiries 
   assert.equal(dashRes.status, 200);
   const dash = await dashRes.json();
   assert.equal(dash.orders, undefined);
-  assert.equal(dash.stats.totalBooks, 5);
+  assert.equal(dash.stats.totalBooks, 7);
   assert.equal(dash.inquiries.length, 1);
 
   // Update book stock & price
@@ -106,7 +112,7 @@ test("Admin auth, Books & Stock management, book delete, and Customer Enquiries 
   });
   assert.equal(delRes.status, 200);
   const catAfterDel = await (await fetch(`${base}/api/catalog`)).json();
-  assert.equal(catAfterDel.books.length, 4);
+  assert.equal(catAfterDel.books.length, 6);
   assert.equal(catAfterDel.bundles.length, 0);
 });
 

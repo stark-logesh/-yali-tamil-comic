@@ -48,10 +48,10 @@ async function runWhatsAppStorefrontJourney(viewport) {
       assert.equal(await page.locator(removedSelector).count(), 0, `${removedSelector} should not exist`);
     }
 
-    // 3. Every book card (all 5) has an "Order via WhatsApp" button pointing to +91 82201 93588
+    // 3. Every book card (all 7) has an "Order via WhatsApp" button pointing to +91 82201 93588
     const cards = page.locator(".book-card");
-    assert.equal(await cards.count(), 5);
-    for (let i = 0; i < 5; i++) {
+    assert.equal(await cards.count(), 7);
+    for (let i = 0; i < 7; i++) {
       const waBtn = cards.nth(i).locator("a.book-wa-btn");
       assert.equal(await waBtn.count(), 1);
       const btnText = (await waBtn.textContent()).trim();
@@ -92,7 +92,7 @@ async function runWhatsAppStorefrontJourney(viewport) {
     // 7. Sample page preview reader still works from Details modal
     await page.click("#detail-preview");
     await page.waitForSelector("#preview-modal.show");
-    assert.equal((await page.textContent("#preview-counter")).trim(), "1 / 3");
+    assert.equal((await page.textContent("#preview-counter")).trim(), "1 / 4");
     await page.click("#preview-close");
 
     // 8. Customer Enquiry form saves to SQLite
@@ -189,7 +189,7 @@ test("E2E Admin (no Orders tab) & Cloudinary Book Image Management", async () =>
     assert.equal(await bookRow.locator(".samples-pending .pending-item").count(), 2);
     await bookRow.locator(".samples-upload-btn").click();
     await page.waitForFunction(() => {
-      return document.querySelectorAll('.book-row[data-book-id="divine-doctor"] .sample-card').length === 3;
+      return document.querySelectorAll('.book-row[data-book-id="divine-doctor"] .sample-card').length === 6;
     });
 
     const secondImgBefore = await bookRow.locator('.sample-card[data-sample-idx="1"] img').getAttribute("src");
@@ -211,7 +211,7 @@ test("E2E Admin (no Orders tab) & Cloudinary Book Image Management", async () =>
 
     await page.click('[data-preview="divine-doctor"]');
     await page.waitForSelector("#preview-modal.show");
-    assert.equal((await page.textContent("#preview-counter")).trim(), "1 / 3");
+    assert.equal((await page.textContent("#preview-counter")).trim(), "1 / 6");
     assert.equal(await page.getAttribute("#preview-img", "src"), secondImgBefore);
   } finally {
     await browser.close();
